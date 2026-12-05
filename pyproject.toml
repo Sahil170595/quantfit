@@ -26,9 +26,8 @@ dependencies = [
   # >=4.56: the from_pretrained dtype= kwarg (torch_dtype was deprecated there).
   "transformers>=4.56",
   "huggingface_hub>=0.25",
-  # 2026-10-31: both disclosed filelock ranges require fixed 4.2.1; its
-  # supported interpreter floor is 3.11. No vulnerable 3.10 fallback is admitted.
-  "filelock>=4.2.1,<5",
+  # GHSA-jcqr-c9r9-vgjh lists 4.3.0 as the first patched version.
+  "filelock>=4.3.0,<5",
   # Torch's runtime floor otherwise still admits the affected setuptools 84.0.
   "setuptools>=84.1.0,<85",
   "httpx>=0.28.1,<0.29",
