@@ -117,6 +117,10 @@ def test_the_leaf_set_is_what_we_think_it_is():
     """A floor, so the walk above cannot pass by finding nothing."""
     leaves = {" ".join(p) for p in _leaf_commands()}
     expected = {
+        "weightspace import-lora", "weightspace export-lora",
+        "weightspace encode-shards", "weightspace decode-shards",
+        "weightspace fit-head-dictionary", "weightspace translate-head",
+        "weightspace fit-shallow", "weightspace decode-shallow", "weightspace predict-shallow",
         "weightspace encode", "weightspace decode", "weightspace compile-head", "weightspace predict-head", "weightspace benchmark-heads",
         "check", "list", "plan", "probe", "verify", "verify-safety", "inspect-run", "inspect-recover", "screen", "screen-summary", "screen-compare", "emit",
         "calibrate sheet", "calibrate ingest", "calibrate extract", "calibrate strata", "calibrate paired", "calibrate compare-judges", "calibrate observe-judge", "calibrate compare-observed-judge", "calibrate review prepare", "calibrate review apply", "calibrate chunks prepare", "calibrate chunks collect", "calibrate chunks validate", "calibrate chunks packets", "probes bundle", "calibrate reconcile", "gate", "t0", "reproduce", "audit", "quantize", "resolution",
@@ -154,6 +158,97 @@ def test_json_is_not_a_flag_on_the_parent_of_a_subcommand():
 # Heavy commands are covered on their ERROR path where that path is reachable without a
 # backend — which is also the path a caller most needs to be able to parse.
 _CASES = [
+    (
+        "weightspace import-lora",
+        ["weightspace", "import-lora", "--base", "missing", "--adapter", "absent", "--out", "destination"],
+        2,
+    ),
+    (
+        "weightspace export-lora",
+        [
+            "weightspace",
+            "export-lora",
+            "--base",
+            "missing",
+            "--target",
+            "target",
+            "--rank",
+            "1",
+            "--alpha",
+            "1",
+            "--out",
+            "destination",
+        ],
+        2,
+    ),
+    (
+        "weightspace encode-shards",
+        [
+            "weightspace",
+            "encode-shards",
+            "--base-index",
+            "missing",
+            "--target-index",
+            "target",
+            "--buffer-bytes",
+            "4096",
+            "--out",
+            "destination",
+        ],
+        2,
+    ),
+    (
+        "weightspace decode-shards",
+        [
+            "weightspace",
+            "decode-shards",
+            "--base-index",
+            "missing",
+            "--artifact",
+            "absent",
+            "--buffer-bytes",
+            "4096",
+            "--out",
+            "destination",
+        ],
+        2,
+    ),
+    (
+        "weightspace fit-head-dictionary",
+        ["weightspace", "fit-head-dictionary", "--spec", "absent", "--out", "destination"],
+        2,
+    ),
+    (
+        "weightspace translate-head",
+        ["weightspace", "translate-head", "--dictionary", "missing", "--spec", "absent", "--out", "destination"],
+        2,
+    ),
+    (
+        "weightspace fit-shallow",
+        ["weightspace", "fit-shallow", "--spec", "absent", "--out", "destination"],
+        2,
+    ),
+    (
+        "weightspace decode-shallow",
+        [
+            "weightspace",
+            "decode-shallow",
+            "--encoder",
+            "missing",
+            "--donor",
+            "donor",
+            "--family",
+            "radial",
+            "--out",
+            "destination",
+        ],
+        2,
+    ),
+    (
+        "weightspace predict-shallow",
+        ["weightspace", "predict-shallow", "--checkpoint", "missing", "--spec", "absent"],
+        2,
+    ),
     ("weightspace benchmark-heads", ["weightspace", "benchmark-heads", "--spec", "absent.json"], 2),
     ("weightspace compile-head", ["weightspace", "compile-head", "--spec", "absent.json", "--out", "absent-output"], 2),
     (

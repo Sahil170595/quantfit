@@ -142,10 +142,12 @@ jobs:
           enable-cache: false
       - name: Install the locked validation graph
         env:
+          CANDIDATE_ARTIFACT: ${{ matrix.artifact }}
           UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/quantfit-ci
         run: |
           browser_group=()
           if [ "$RUNNER_OS" = Linux ]; then browser_group=(--group browser-ci); fi
+          if [ "$RUNNER_OS" = Linux ] && [ "$CANDIDATE_ARTIFACT" = wheel ]; then browser_group+=(--group peft-ci); fi
           uv sync --directory tools/ci --locked --no-default-groups --group runtime --group numerical --group tooling "${browser_group[@]}" --python python
           python - <<'PY'
           import os, pathlib
@@ -173,6 +175,15 @@ jobs:
         env:
           ARTIFACT: ${{ matrix.artifact }}
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/quantfit-review-browser
+
+      - name: Exercise installed weight-space codecs on CPU
+        if: runner.os == 'Linux' && matrix.artifact == 'wheel'
+        run: |
+          python -I tools/ci_weightspace_lowrank.py
+          python -I tools/ci_weightspace_peft.py
+          python -I tools/ci_weightspace_shards.py
+          python -I tools/ci_weightspace_dictionary.py
+          python -I tools/ci_weightspace_shallow.py
 
   consumer-action:
     needs: distribution

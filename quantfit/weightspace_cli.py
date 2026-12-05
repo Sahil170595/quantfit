@@ -10,9 +10,12 @@ def add_parser(commands):
     enc.add_argument("--base", required=True, help="Base SafeTensors checkpoint.")
     enc.add_argument("--target", required=True, help="Target SafeTensors checkpoint.")
     enc.add_argument("--out", required=True, help="New bundle directory.")
-    enc.add_argument("--codec", choices=["xor-bytes-v1", "task-vector-v1", "grouped-int-v1"], default="xor-bytes-v1")
+    enc.add_argument(
+        "--codec", choices=["xor-bytes-v1", "task-vector-v1", "grouped-int-v1", "low-rank-v1"], default="xor-bytes-v1"
+    )
     enc.add_argument("--bits", type=int, choices=[4, 8], help="Signed group code width (default 4).")
     enc.add_argument("--group-size", type=int, help="Elements per quantization group (default 64).")
+    enc.add_argument("--rank", type=int, help="Maximum retained matrix rank for low-rank-v1.")
     comp = sub.add_parser("compile-head", help="Fit and export a standalone smaller classifier.")
     comp.add_argument("--spec", required=True, help="Local JSON compiler input.")
     comp.add_argument("--out", required=True, help="New recipient bundle directory.")
@@ -21,6 +24,37 @@ def add_parser(commands):
     pred = sub.add_parser("predict-head", help="Verify a standalone recipient and score raw text.")
     pred.add_argument("--artifact", required=True, help="Recipient manifest.json path.")
     pred.add_argument("--input-text", required=True, help="Raw text to classify.")
+    for name, second in (("encode-shards", "--target-index"), ("decode-shards", "--artifact")):
+        sh = sub.add_parser(name, help="Stream indexed SafeTensors through a bounded XOR buffer.")
+        sh.add_argument("--base-index", required=True)
+        sh.add_argument(second, required=True)
+        sh.add_argument("--out", required=True)
+        sh.add_argument("--buffer-bytes", type=int, default=4194304)
+    fit = sub.add_parser("fit-head-dictionary", help="Fit a translator on archived paired heads.")
+    fit.add_argument("--spec", required=True)
+    fit.add_argument("--out", required=True)
+    trans = sub.add_parser("translate-head", help="Write a standalone head for a held-out family.")
+    trans.add_argument("--dictionary", required=True)
+    trans.add_argument("--spec", required=True)
+    trans.add_argument("--out", required=True)
+    shallow_fit = sub.add_parser("fit-shallow", help="Fit a complete shallow recipient decoder.")
+    shallow_fit.add_argument("--spec", required=True)
+    shallow_fit.add_argument("--out", required=True)
+    shallow_decode = sub.add_parser("decode-shallow", help="Write a standalone shallow classifier.")
+    for flag in ("--encoder", "--donor", "--family", "--out"):
+        shallow_decode.add_argument(flag, required=True)
+    shallow_predict = sub.add_parser("predict-shallow", help="Run a standalone shallow classifier on numerical inputs.")
+    shallow_predict.add_argument("--checkpoint", required=True)
+    shallow_predict.add_argument("--spec", required=True)
+    imp = sub.add_parser("import-lora", help="Import an ordinary PEFT Linear adapter as a task vector.")
+    imp.add_argument("--base", required=True)
+    imp.add_argument("--adapter", required=True)
+    imp.add_argument("--out", required=True)
+    exp = sub.add_parser("export-lora", help="Factor a checkpoint update into an ordinary PEFT Linear adapter.")
+    for flag in ("--base", "--target", "--out"):
+        exp.add_argument(flag, required=True)
+    exp.add_argument("--rank", type=int, required=True)
+    exp.add_argument("--alpha", type=float)
     dec = sub.add_parser("decode", help="Verify a delta and recover a new SafeTensors checkpoint.")
     dec.add_argument("--base", required=True, help="Base SafeTensors checkpoint.")
     dec.add_argument("--artifact", required=True, help="Bundle manifest.json path.")
@@ -29,11 +63,65 @@ def add_parser(commands):
 
 
 def run(args, emit):
-    from quantfit.weightspace import benchmark_heads, compile_head, decode, encode, predict_head
+    from quantfit.weightspace import (
+        benchmark_heads,
+        compile_head,
+        decode,
+        decode_shallow,
+        decode_shards,
+        encode,
+        encode_shards,
+        export_lora,
+        fit_head_dictionary,
+        fit_shallow_encoder,
+        import_lora,
+        predict_head,
+        predict_shallow,
+        translate_head,
+    )
     from quantfit.weightspace.head import load_spec, require
 
     if args.weight_cmd == "encode":
-        result = encode(args.base, args.target, args.out, codec=args.codec, bits=args.bits, group_size=args.group_size)
+        result = encode(
+            args.base,
+            args.target,
+            args.out,
+            codec=args.codec,
+            bits=args.bits,
+            group_size=args.group_size,
+            rank=args.rank,
+        )
+    elif args.weight_cmd == "encode-shards":
+        result = encode_shards(args.base_index, args.target_index, args.out, buffer_bytes=args.buffer_bytes)
+    elif args.weight_cmd == "decode-shards":
+        result = decode_shards(args.base_index, args.artifact, args.out, buffer_bytes=args.buffer_bytes)
+    elif args.weight_cmd == "fit-head-dictionary":
+        spec = load_spec(args.spec)
+        required = {"pairs", "held_out_families", "vocabulary", "labels"}
+        require(required <= spec.keys() <= required | {"lowercase", "ridge"}, "incorrect dictionary fitting fields")
+        result = fit_head_dictionary(out=args.out, **spec)
+    elif args.weight_cmd == "translate-head":
+        spec = load_spec(args.spec)
+        require(spec.keys() == {"family", "donor_weight", "donor_bias", "labels"}, "incorrect translation fields")
+        result = translate_head(args.dictionary, args.out, **spec)
+    elif args.weight_cmd == "fit-shallow":
+        spec = load_spec(args.spec)
+        require(
+            {"pairs", "held_out_families"} <= spec.keys() <= {"pairs", "held_out_families", "ridge"},
+            "incorrect shallow fitting fields",
+        )
+        result = fit_shallow_encoder(out=args.out, **spec)
+    elif args.weight_cmd == "decode-shallow":
+        result = decode_shallow(args.encoder, args.donor, args.out, family=args.family)
+    elif args.weight_cmd == "predict-shallow":
+        spec = load_spec(args.spec)
+        require(spec.keys() == {"inputs"}, "expected inputs field")
+        result = predict_shallow(args.checkpoint, spec["inputs"])
+        return emit(args, "weightspace/predict-shallow", 0, result, lambda: print(result["classes"]))
+    elif args.weight_cmd == "import-lora":
+        result = import_lora(args.base, args.adapter, args.out)
+    elif args.weight_cmd == "export-lora":
+        result = export_lora(args.base, args.target, args.out, rank=args.rank, alpha=args.alpha)
     elif args.weight_cmd == "benchmark-heads":
         result = benchmark_heads(load_spec(args.spec))
         return emit(
