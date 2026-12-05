@@ -39,3 +39,14 @@ def test_invariant_complete_decoder(tmp_path):
     )
     with pytest.raises(WeightspaceError):
         decode_shallow(encoder, donor, tmp_path / "bad", family="0")
+
+
+def test_rescaled_archived_donor_is_not_held_out(tmp_path):
+    pairs = [{"family": str(i), "donor": net(i, 4), "recipient": net(45 + i, 2)} for i in range(3)]
+    enc = tmp_path / "encoder.json"
+    fit_shallow_encoder(pairs, enc, held_out_families=["new"])
+    d = pairs[0]["donor"]
+    scale = np.array([1.3, 0.71, 3.85, 0.098])
+    other = {"w1": d["w1"] * scale[:, None], "b1": d["b1"] * scale, "w2": d["w2"] / scale, "b2": d["b2"]}
+    with pytest.raises(WeightspaceError, match="used in archive"):
+        decode_shallow(enc, other, tmp_path / "bad", family="new")

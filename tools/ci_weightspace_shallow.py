@@ -14,7 +14,8 @@ from quantfit.weightspace import decode_shallow, fit_shallow_encoder, predict_sh
 KEYS = ("w1", "b1", "w2", "b2")
 SOURCE = ("x_axis", "y_axis", "sum", "difference")
 HELD = ("radial", "bilinear")
-DONOR_SEEDS = (17, 43)
+SOURCE_DONOR_SEEDS = (17, 43)
+TARGET_DONOR_SEEDS = (61, 89)
 RIDGE = 0.01
 
 
@@ -77,7 +78,7 @@ def measure(root):
         for task in range(2):
             y = labels(family, task, train_x)
             recipient = train(3, 31, train_x, y)
-            for seed in DONOR_SEEDS:
+            for seed in SOURCE_DONOR_SEEDS:
                 pairs.append({"family": family, "donor": train(7, seed, train_x, y), "recipient": recipient})
     enc = root / "encoder.json"
     fit_shallow_encoder(pairs, enc, held_out_families=list(HELD), ridge=RIDGE)
@@ -87,13 +88,18 @@ def measure(root):
     raw = np.array([flatten(p["donor"]) for p in pairs])
     fp = np.array([logits(p["donor"], anchors) for p in pairs])
     targets = np.array([flatten(p["recipient"]) for p in pairs])
+    target_donors = {
+        (f, t, seed): train(7, seed, train_x, labels(f, t, train_x))
+        for f in HELD
+        for t in range(2)
+        for seed in TARGET_DONOR_SEEDS
+    }
     trials = []
     for family in HELD:
         for task in range(2):
-            y = labels(family, task, train_x)
             truth = labels(family, task, test) >= 0
-            for seed in DONOR_SEEDS:
-                donor = train(7, seed, train_x, y)
+            for seed in TARGET_DONOR_SEEDS:
+                donor = target_donors[family, task, seed]
                 perm = rng.permutation(7)
                 scales = 2.0 ** rng.integers(-3, 4, 7)
                 sym = {
@@ -115,6 +121,9 @@ def measure(root):
                 assert sym_error < 1e-6
                 shuffled = root / f"{name}-shuffle.safetensors"
                 decode_shallow(wrong, donor, shuffled, family=family)
+                wrong_family = HELD[1 - HELD.index(family)]
+                wrong_path = root / f"{name}-wrong-donor.safetensors"
+                decode_shallow(enc, target_donors[wrong_family, task, seed], wrong_path, family=wrong_family)
                 # Path-strength ranking treats compensated ReLU rescalings consistently.
                 strength = abs(donor["w2"]) * np.linalg.norm(np.column_stack((donor["w1"], donor["b1"])), axis=1)
                 keep = np.argsort(-strength, kind="stable")[:3]
@@ -124,6 +133,7 @@ def measure(root):
                 controls = {
                     "invariant": pred,
                     "shuffled_pairs": predict_shallow(shuffled, test)["logits"],
+                    "shuffled_target_donor": predict_shallow(wrong_path, test)["logits"],
                     "raw_weights": logits(raw_rec, test),
                     "magnitude_pruning": logits(pruned, test),
                     "output_fingerprint": logits(output, test),
@@ -146,6 +156,7 @@ def measure(root):
                         "family": family,
                         "task": task,
                         "donor_initialization_seed": seed,
+                        "shuffled_target_donor_family": wrong_family,
                         "cases": len(test),
                         "fresh_process_prediction_checked": fresh,
                         "planted_donor_max_logit_error": donor_error,
@@ -166,6 +177,9 @@ def measure(root):
         "fixture": "synthetic 2-D binary boundaries",
         "seed": 73,
         "source_families": list(SOURCE),
+        "source_donor_initialization_seeds": list(SOURCE_DONOR_SEEDS),
+        "held_out_donor_initialization_seeds": list(TARGET_DONOR_SEEDS),
+        "total_held_out_donor_fits": len(target_donors),
         "held_out_families": list(HELD),
         "tasks_per_family": 2,
         "archive_creation": {

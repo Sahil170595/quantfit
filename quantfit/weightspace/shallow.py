@@ -80,7 +80,7 @@ def fit_shallow_encoder(pairs, out, *, held_out_families, ridge=1.0e-3):
     )
     training = [p["family"] for p in pairs]
     _regression.families(training, held_out_families)
-    features, targets, source_fingerprints = [], [], []
+    features, targets = [], []
     recipient_shape = None
     for p in pairs:
         donor, rec = _net(p["donor"]), _net(p["recipient"])
@@ -93,16 +93,18 @@ def fit_shallow_encoder(pairs, out, *, held_out_families, ridge=1.0e-3):
         )
         recipient_shape = (h, d)
         feature = _features(donor)
+        require(
+            not any(np.allclose(feature, old, rtol=1.0e-12, atol=1.0e-12) for old in features),
+            "duplicate donor invariants in source archive",
+        )
         features.append(feature)
         targets.append(_flat(rec))
-        source_fingerprints.append(_regression.fingerprint(feature))
-    require(len(set(source_fingerprints)) == len(pairs), "duplicate donor invariants in source archive")
     doc = {
         "schema": SCHEMA,
         "training_families": sorted(set(training)),
         "held_out_families": held_out_families,
         "recipient_shape": list(recipient_shape),
-        "source_fingerprints": source_fingerprints,
+        "source_features": [row.tolist() for row in features],
         "ridge": ridge,
         "predictor": _regression.fit(features, targets, ridge),
     }
@@ -126,8 +128,12 @@ def decode_shallow(encoder, donor, out, *, family):
     h, d = shape
     require(net["w1"].shape[1] == d and net["w1"].shape[0] > h, "target donor/recipient shape mismatch")
     feature = _features(net)
-    seen = doc.get("source_fingerprints")
-    require(isinstance(seen, list) and _regression.fingerprint(feature) not in seen, "target donor used in archive")
+    seen = numeric(doc.get("source_features"), 2, "archived invariant features")
+    require(seen.shape[1] == len(feature), "archived feature widths disagree")
+    require(
+        not np.any(np.all(np.isclose(feature, seen, rtol=1.0e-12, atol=1.0e-12), axis=1)),
+        "target donor used in archive",
+    )
     flat = _regression.project(doc.get("predictor"), feature).astype("<f4")
     require(np.isfinite(flat).all(), "recipient parameters exceed float32 range")
     arrays = _unflatten(flat, h, d)
