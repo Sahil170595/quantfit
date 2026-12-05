@@ -85,7 +85,7 @@ Read from `pyproject.toml` **[V]**:
 
 | requirement | group | cap | why this one churns |
 |---|---|---|---|
-| `filelock>=4.2.1,<5` | hard | `<5` | fixed line for both currently disclosed advisory ranges; Python 3.11+ support, no vulnerable 3.10 fallback **[V]** |
+| `filelock>=4.3.0,<5` | hard | `<5` | public installs and hosted validation require the patched version for [GHSA-jcqr-c9r9-vgjh](https://github.com/advisories/GHSA-jcqr-c9r9-vgjh), which supports [Python 3.11+](https://pypi.org/project/filelock/4.3.0/) **[V]** |
 | `setuptools>=84.1.0,<85` | hard | `<85` | Torch already requires setuptools at runtime; the raised floor excludes the Windows legacy-install path escape **[V]** |
 | `datasets>=3.0,<=5.0.1` | hard | `<=5.0.1` | preserves the admitted ceiling removed by the llmcompressor 0.14.0.1 security hotfix; later releases require qualification **[V]** |
 | `accelerate>=1.0,<=1.15.0` | hard | `<=1.15.0` | preserves the prior compressor ceiling without admitting unqualified patches **[V]** |
