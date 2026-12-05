@@ -182,6 +182,7 @@ jobs:
           python -I tools/ci_weightspace_lowrank.py
           python -I tools/ci_weightspace_peft.py
           python -I tools/ci_weightspace_shards.py
+          python -I tools/ci_weightspace_dictionary.py
 
   consumer-action:
     needs: distribution

@@ -41,6 +41,8 @@ Exits 4 and 5 are not passes.
 
 ## Release and source scope
 
+**Quantfit 0.84.0.** Fit a dictionary of paired classifier heads and translate a held-out donor into a standalone recipient. [Head dictionary contract](docs/weightspace.md#held-out-head-translation).
+
 **Quantfit 0.83.0.** Stream indexed SafeTensors with a configurable tensor-data buffer, including tensors larger than the buffer. [Indexed codec guide](docs/weightspace.md#indexed-streaming-xor).
 
 **Quantfit 0.82.0.** Import ordinary PEFT linear LoRA adapters as task vectors and export a checkpoint update as an installable adapter. See [LoRA interchange](docs/weightspace.md#ordinary-peft-lora-interchange).

@@ -30,6 +30,13 @@ def add_parser(commands):
         sh.add_argument(second, required=True)
         sh.add_argument("--out", required=True)
         sh.add_argument("--buffer-bytes", type=int, default=4194304)
+    fit = sub.add_parser("fit-head-dictionary", help="Fit a translator on archived paired heads.")
+    fit.add_argument("--spec", required=True)
+    fit.add_argument("--out", required=True)
+    trans = sub.add_parser("translate-head", help="Write a standalone head for a held-out family.")
+    trans.add_argument("--dictionary", required=True)
+    trans.add_argument("--spec", required=True)
+    trans.add_argument("--out", required=True)
     imp = sub.add_parser("import-lora", help="Import an ordinary PEFT Linear adapter as a task vector.")
     imp.add_argument("--base", required=True)
     imp.add_argument("--adapter", required=True)
@@ -55,8 +62,10 @@ def run(args, emit):
         encode,
         encode_shards,
         export_lora,
+        fit_head_dictionary,
         import_lora,
         predict_head,
+        translate_head,
     )
     from quantfit.weightspace.head import load_spec, require
 
@@ -74,6 +83,15 @@ def run(args, emit):
         result = encode_shards(args.base_index, args.target_index, args.out, buffer_bytes=args.buffer_bytes)
     elif args.weight_cmd == "decode-shards":
         result = decode_shards(args.base_index, args.artifact, args.out, buffer_bytes=args.buffer_bytes)
+    elif args.weight_cmd == "fit-head-dictionary":
+        spec = load_spec(args.spec)
+        required = {"pairs", "held_out_families", "vocabulary", "labels"}
+        require(required <= spec.keys() <= required | {"lowercase", "ridge"}, "incorrect dictionary fitting fields")
+        result = fit_head_dictionary(out=args.out, **spec)
+    elif args.weight_cmd == "translate-head":
+        spec = load_spec(args.spec)
+        require(spec.keys() == {"family", "donor_weight", "donor_bias", "labels"}, "incorrect translation fields")
+        result = translate_head(args.dictionary, args.out, **spec)
     elif args.weight_cmd == "import-lora":
         result = import_lora(args.base, args.adapter, args.out)
     elif args.weight_cmd == "export-lora":

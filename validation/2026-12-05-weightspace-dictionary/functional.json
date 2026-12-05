@@ -1,0 +1,201 @@
+{
+  "version": "0.84.0",
+  "fixture": "synthetic word-count classification",
+  "seed": 47,
+  "training_families": [
+    "task-0",
+    "task-1",
+    "task-2",
+    "task-3",
+    "task-4",
+    "task-5",
+    "task-6",
+    "task-7",
+    "task-8",
+    "task-9",
+    "task-10",
+    "task-11"
+  ],
+  "held_out_families": [
+    "task-12",
+    "task-13",
+    "task-14"
+  ],
+  "archive_creation": {
+    "shared_unique_training_inputs": 96,
+    "source_family_label_pairs": 1152,
+    "donor_fits": 12,
+    "recipient_fits": 12
+  },
+  "per_target_donor_creation": {
+    "labeled_training_inputs": 96,
+    "donor_fits": 1
+  },
+  "results": [
+    {
+      "held_out_family": "task-12",
+      "arm": "dictionary",
+      "cases": 80,
+      "correct": 74,
+      "archive_pairs_available": 12,
+      "shared_anchor_inputs_available": 4,
+      "archive_score_queries": 0,
+      "target_score_queries": 0,
+      "target_labels_for_translation": 0
+    },
+    {
+      "held_out_family": "task-12",
+      "arm": "shuffled_pairs",
+      "cases": 80,
+      "correct": 62,
+      "archive_pairs_available": 12,
+      "shared_anchor_inputs_available": 4,
+      "archive_score_queries": 0,
+      "target_score_queries": 0,
+      "target_labels_for_translation": 0
+    },
+    {
+      "held_out_family": "task-12",
+      "arm": "nearest_archived",
+      "cases": 80,
+      "correct": 55,
+      "archive_pairs_available": 12,
+      "shared_anchor_inputs_available": 4,
+      "archive_score_queries": 0,
+      "target_score_queries": 0,
+      "target_labels_for_translation": 0
+    },
+    {
+      "held_out_family": "task-12",
+      "arm": "output_fingerprint",
+      "cases": 80,
+      "correct": 74,
+      "archive_pairs_available": 12,
+      "shared_anchor_inputs_available": 4,
+      "archive_score_queries": 48,
+      "target_score_queries": 4,
+      "target_labels_for_translation": 0
+    },
+    {
+      "held_out_family": "task-12",
+      "arm": "output_projection",
+      "cases": 80,
+      "correct": 74,
+      "archive_pairs_available": 12,
+      "shared_anchor_inputs_available": 4,
+      "archive_score_queries": 0,
+      "target_score_queries": 4,
+      "target_labels_for_translation": 0
+    },
+    {
+      "held_out_family": "task-13",
+      "arm": "dictionary",
+      "cases": 80,
+      "correct": 75,
+      "archive_pairs_available": 12,
+      "shared_anchor_inputs_available": 4,
+      "archive_score_queries": 0,
+      "target_score_queries": 0,
+      "target_labels_for_translation": 0
+    },
+    {
+      "held_out_family": "task-13",
+      "arm": "shuffled_pairs",
+      "cases": 80,
+      "correct": 52,
+      "archive_pairs_available": 12,
+      "shared_anchor_inputs_available": 4,
+      "archive_score_queries": 0,
+      "target_score_queries": 0,
+      "target_labels_for_translation": 0
+    },
+    {
+      "held_out_family": "task-13",
+      "arm": "nearest_archived",
+      "cases": 80,
+      "correct": 71,
+      "archive_pairs_available": 12,
+      "shared_anchor_inputs_available": 4,
+      "archive_score_queries": 0,
+      "target_score_queries": 0,
+      "target_labels_for_translation": 0
+    },
+    {
+      "held_out_family": "task-13",
+      "arm": "output_fingerprint",
+      "cases": 80,
+      "correct": 75,
+      "archive_pairs_available": 12,
+      "shared_anchor_inputs_available": 4,
+      "archive_score_queries": 48,
+      "target_score_queries": 4,
+      "target_labels_for_translation": 0
+    },
+    {
+      "held_out_family": "task-13",
+      "arm": "output_projection",
+      "cases": 80,
+      "correct": 75,
+      "archive_pairs_available": 12,
+      "shared_anchor_inputs_available": 4,
+      "archive_score_queries": 0,
+      "target_score_queries": 4,
+      "target_labels_for_translation": 0
+    },
+    {
+      "held_out_family": "task-14",
+      "arm": "dictionary",
+      "cases": 80,
+      "correct": 80,
+      "archive_pairs_available": 12,
+      "shared_anchor_inputs_available": 4,
+      "archive_score_queries": 0,
+      "target_score_queries": 0,
+      "target_labels_for_translation": 0
+    },
+    {
+      "held_out_family": "task-14",
+      "arm": "shuffled_pairs",
+      "cases": 80,
+      "correct": 47,
+      "archive_pairs_available": 12,
+      "shared_anchor_inputs_available": 4,
+      "archive_score_queries": 0,
+      "target_score_queries": 0,
+      "target_labels_for_translation": 0
+    },
+    {
+      "held_out_family": "task-14",
+      "arm": "nearest_archived",
+      "cases": 80,
+      "correct": 78,
+      "archive_pairs_available": 12,
+      "shared_anchor_inputs_available": 4,
+      "archive_score_queries": 0,
+      "target_score_queries": 0,
+      "target_labels_for_translation": 0
+    },
+    {
+      "held_out_family": "task-14",
+      "arm": "output_fingerprint",
+      "cases": 80,
+      "correct": 80,
+      "archive_pairs_available": 12,
+      "shared_anchor_inputs_available": 4,
+      "archive_score_queries": 48,
+      "target_score_queries": 4,
+      "target_labels_for_translation": 0
+    },
+    {
+      "held_out_family": "task-14",
+      "arm": "output_projection",
+      "cases": 80,
+      "correct": 80,
+      "archive_pairs_available": 12,
+      "shared_anchor_inputs_available": 4,
+      "archive_score_queries": 0,
+      "target_score_queries": 4,
+      "target_labels_for_translation": 0
+    }
+  ]
+}

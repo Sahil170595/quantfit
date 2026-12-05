@@ -13,6 +13,11 @@
 > patch release would misstate the surface change. `docs/validation-matrix.md` §1 is the
 > live answer to "is 0.10 met", and it still says NOT MET.
 
+## 0.84.0 — Unreleased
+
+- Translate held-out classifier heads from archived pairs.
+- Check the [installed-wheel measurements](validation/2026-12-05-weightspace-dictionary/functional.json).
+
 ## 0.83.0 — Unreleased
 
 - Stream indexed checkpoint deltas through bounded buffers.
