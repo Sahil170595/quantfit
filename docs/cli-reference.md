@@ -1,8 +1,8 @@
 # CLI reference — every command, every flag
 
-The 0.77.0 candidate adds `weightspace encode --codec task-vector-v1` and `weightspace decode --scale NUMBER`. [Arithmetic task vectors](weightspace.md#arithmetic-task-vectors)
+Quantfit 0.77.0 adds `weightspace encode --codec task-vector-v1` and `weightspace decode --scale NUMBER`. [Arithmetic task vectors](weightspace.md#arithmetic-task-vectors)
 
-See [weight-space checkpoint operations](weightspace.md) for the 0.76.0 candidate, including `weightspace encode` and `weightspace decode`.
+See [weight-space checkpoint operations](weightspace.md) in Quantfit 0.76.0, including `weightspace encode` and `weightspace decode`.
 
 Quantfit **0.67.0** combines the complete supplied-control triplet, one
 `--calibrations-dir`, and `--require-axis-conditional-resolution AXIS=PP` for
@@ -35,10 +35,10 @@ Quantfit 0.61.0 adds the all-or-none `screen-summary --control-report PATH --con
 [supplied-control annotation](saved-screen-control-evidence.md) alongside native screen results.
 
 Quantfit 0.57.0 adds reference-action selected-axis forwarding through the native
-CLI `--axis-threshold AXIS=PP` policy. Installation commands below use 0.75.0.
+CLI `--axis-threshold AXIS=PP` policy. Installation commands below use 0.78.0.
 See the [reference action](ci-integration.md#selected-axis-reference-action).
 
-This reference documents quantfit 0.75.0, including pinned alternative probe corpora,
+This reference documents quantfit 0.78.0, including pinned alternative probe corpora,
 private offline adjudication review,
 descriptive two-judge diagnostics,
 capture-backed receiving, whole-target saved adjudication screens and annotation chunks,

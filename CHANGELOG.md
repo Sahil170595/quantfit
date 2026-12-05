@@ -13,17 +13,17 @@
 > patch release would misstate the surface change. `docs/validation-matrix.md` §1 is the
 > live answer to "is 0.10 met", and it still says NOT MET.
 
-## 0.78.0 — Unreleased
+## 0.78.0 — 2026-12-05
 
 - Encode floating-point task updates with deterministic signed 4-bit or 8-bit group codes and stored scales.
 - Report serialized cold and shared-base costs and measured reconstruction error. See [wheel validation](validation/2026-11-27-weightspace-lowbit/functional.json).
 
-## 0.77.0 — Unreleased
+## 0.77.0 — 2026-12-05
 
 - Export a floating-point task vector from compatible SafeTensors weights and apply positive, negative, fractional or zero scales.
 - Verify reconstruction commitments and report maximum absolute error against the supplied target. See [wheel validation](validation/2026-11-27-weightspace-vectors/functional.json).
 
-## 0.76.0 — Unreleased
+## 0.76.0 — 2026-12-05
 
 - Add Python encode/decode and matching weightspace CLI commands for byte-exact SafeTensors checkpoint deltas.
 - Verify local artifact digests, the selected base, and the logical target before creating the output.
