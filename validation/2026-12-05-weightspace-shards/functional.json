@@ -1,0 +1,16 @@
+{
+  "version": "0.83.0",
+  "platform": "win32",
+  "checkpoint_data_bytes": 67108864,
+  "largest_tensor_bytes": 50331648,
+  "one_shot_sha256": "b8aded25217f16a2ab230b241c9897199b61d0cda76e2cd3dece86fc85bd5940",
+  "missing_shard_published": false,
+  "buffer_bytes": 196608,
+  "rss_high_water_before_bytes": 61665280,
+  "rss_high_water_after_bytes": 73695232,
+  "peak_rss_growth_bytes": 12029952,
+  "growth_limit_bytes": 25165824,
+  "linux_address_space_cap_bytes": null,
+  "logical_sha256": "b8aded25217f16a2ab230b241c9897199b61d0cda76e2cd3dece86fc85bd5940",
+  "incremental_bytes": 67109358
+}

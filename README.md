@@ -41,6 +41,8 @@ Exits 4 and 5 are not passes.
 
 ## Release and source scope
 
+**Quantfit 0.83.0.** Stream indexed SafeTensors with a configurable tensor-data buffer, including tensors larger than the buffer. [Indexed codec guide](docs/weightspace.md#indexed-streaming-xor).
+
 **Quantfit 0.82.0.** Import ordinary PEFT linear LoRA adapters as task vectors and export a checkpoint update as an installable adapter. See [LoRA interchange](docs/weightspace.md#ordinary-peft-lora-interchange).
 
 **Quantfit 0.81.0.** Factor checkpoint matrix updates with `quantfit weightspace encode --codec low-rank-v1 --rank 4`. The [codec guide](docs/weightspace.md) describes retained ranks, dense biases, scaled decode and measured errors.

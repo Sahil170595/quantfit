@@ -13,6 +13,11 @@
 > patch release would misstate the surface change. `docs/validation-matrix.md` §1 is the
 > live answer to "is 0.10 met", and it still says NOT MET.
 
+## 0.83.0 — Unreleased
+
+- Stream indexed checkpoint deltas through bounded buffers.
+- Check the [installed-wheel measurements](validation/2026-12-05-weightspace-shards/functional.json).
+
 ## 0.82.0 — Unreleased
 
 - Interchange ordinary PEFT linear LoRA adapters.
