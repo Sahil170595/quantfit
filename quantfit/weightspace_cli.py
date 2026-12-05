@@ -10,9 +10,12 @@ def add_parser(commands):
     enc.add_argument("--base", required=True, help="Base SafeTensors checkpoint.")
     enc.add_argument("--target", required=True, help="Target SafeTensors checkpoint.")
     enc.add_argument("--out", required=True, help="New bundle directory.")
-    enc.add_argument("--codec", choices=["xor-bytes-v1", "task-vector-v1", "grouped-int-v1"], default="xor-bytes-v1")
+    enc.add_argument(
+        "--codec", choices=["xor-bytes-v1", "task-vector-v1", "grouped-int-v1", "low-rank-v1"], default="xor-bytes-v1"
+    )
     enc.add_argument("--bits", type=int, choices=[4, 8], help="Signed group code width (default 4).")
     enc.add_argument("--group-size", type=int, help="Elements per quantization group (default 64).")
+    enc.add_argument("--rank", type=int, help="Maximum retained matrix rank for low-rank-v1.")
     comp = sub.add_parser("compile-head", help="Fit and export a standalone smaller classifier.")
     comp.add_argument("--spec", required=True, help="Local JSON compiler input.")
     comp.add_argument("--out", required=True, help="New recipient bundle directory.")
@@ -33,7 +36,15 @@ def run(args, emit):
     from quantfit.weightspace.head import load_spec, require
 
     if args.weight_cmd == "encode":
-        result = encode(args.base, args.target, args.out, codec=args.codec, bits=args.bits, group_size=args.group_size)
+        result = encode(
+            args.base,
+            args.target,
+            args.out,
+            codec=args.codec,
+            bits=args.bits,
+            group_size=args.group_size,
+            rank=args.rank,
+        )
     elif args.weight_cmd == "benchmark-heads":
         result = benchmark_heads(load_spec(args.spec))
         return emit(
