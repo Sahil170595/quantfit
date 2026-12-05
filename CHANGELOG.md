@@ -13,6 +13,16 @@
 > patch release would misstate the surface change. `docs/validation-matrix.md` §1 is the
 > live answer to "is 0.10 met", and it still says NOT MET.
 
+## 0.82.0 — Unreleased
+
+- Interchange ordinary PEFT linear LoRA adapters.
+- Check the [installed-wheel measurements](validation/2026-12-05-weightspace-peft/functional.json).
+
+## 0.81.0 — Unreleased
+
+- Encode low-rank matrix deltas with dense biases.
+- Check the [installed-wheel measurements](validation/2026-12-05-weightspace-lowrank/functional.json).
+
 ## 0.80.0 — 2026-12-05
 
 - Compare compiled, randomized, shuffled, wrong-donor, labeled and output-only classifier heads on the same held-out cases.
