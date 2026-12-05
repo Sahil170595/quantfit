@@ -449,6 +449,11 @@ cross-release runs have been compared; the 0.5 screen has not run).
 |---|---|---|---|
 | `--codec` / `--scale` | weightspace encode, decode | Apply a checked floating-point task vector at a finite multiplier. | `validation/2026-11-27-weightspace-vectors/` |
 | `--bits` / `--group-size` | weightspace encode | Encode symmetric 4-bit or 8-bit deltas with explicit quantization groups. | `validation/2026-11-27-weightspace-lowbit/` |
+| `--rank` | weightspace encode | Truncate rectangular matrix updates and compare decoded logits. | `validation/2026-12-05-weightspace-lowrank/` |
+| `--adapter` / `--alpha` | weightspace import-lora, export-lora | Import and export a standard CPU PEFT adapter and verify merge. | `validation/2026-12-05-weightspace-peft/` |
+| `--base-index` / `--target-index` / `--buffer-bytes` | weightspace encode-shards, decode-shards | Encode and decode an oversized tensor under a measured memory bound. | `validation/2026-12-05-weightspace-shards/` |
+| `--dictionary` | weightspace fit-head-dictionary, translate-head | Train on paired source families and score complete held-out recipients. | `validation/2026-12-05-weightspace-dictionary/` |
+| `--encoder` / `--donor` / `--family` / `--checkpoint` | weightspace fit-shallow, decode-shallow, predict-shallow | Check complete decoded classifiers and planted changes of hidden-unit basis. | `validation/2026-12-05-weightspace-shallow/` |
 | `--base` | weightspace encode, decode | Supply the local SafeTensors base. Decoding checks its logical tensor identity against the manifest. | `tests/test_weightspace.py` |
 | `--target` | weightspace encode | Supply the checkpoint whose tensors the delta reconstructs. | `validation/2026-11-27-weightspace-lossless/` |
 | `--artifact` | weightspace decode | Read the manifest and verify the component sizes, digests and reconstructed tensor commitments. | `tests/test_weightspace.py` |
