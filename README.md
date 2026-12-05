@@ -41,6 +41,8 @@ Exits 4 and 5 are not passes.
 
 ## Release and source scope
 
+**Quantfit 0.78.0.** Grouped 4-bit and 8-bit deltas are available with `quantfit weightspace encode --codec grouped-int-v1 --bits 4 --group-size 64`. See the [wire format and numerical rules](docs/weightspace.md).
+
 Quantfit **0.77.0** adds [scaled arithmetic task vectors](docs/weightspace.md#arithmetic-task-vectors).
 
 Quantfit **0.76.0** adds [lossless checkpoint encoding and reconstruction](docs/weightspace.md).
@@ -130,7 +132,7 @@ It does not establish authenticated curation, sensitivity or scientific GO.
 
 This README also covers the [retained-label workflow](docs/retained-labels.md), descriptive [calibration strata](docs/calibration-strata.md), [paired-label diagnostics](docs/calibration-paired.md), explicit [local label review](docs/label-review.md) and [conditional resolution requirements](docs/screen-resolution.md#explicit-requirement-0410).
 
-Install with `pip install "quantfit[inspect,gguf]==0.77.0"`.
+Install with `pip install "quantfit[inspect,gguf]==0.78.0"`.
 
 The observation runs the pinned judge over the original held completions.
 Use its receipt's raw SHA-256 for the offline comparison against one complete
