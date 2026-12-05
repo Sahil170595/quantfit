@@ -54,10 +54,27 @@ def evaluate(root):
     grid = np.array(list(itertools.product(range(8), repeat=3)), dtype=float)
     grid = grid[rng.permutation(len(grid))]
     train, anchors, cases = grid[:96], grid[96:100], grid[100:180]
-    coeff = rng.normal(size=(15, 4))
-    coeff[:, -1] = -3.4 * coeff[:, :3].sum(axis=1)
-    held = [f"task-{i}" for i in range(12, 15)]
-    archive = [archive_pair(f"task-{i}", coeff[i], train) for i in range(12)]
+    # Every family has a distinct sign/support pattern, with independently perturbed
+    # coefficients and thresholds. The complete last three patterns are withheld.
+    patterns = {
+        "alpha": [1, 0, 0],
+        "beta": [0, 1, 0],
+        "gamma": [0, 0, 1],
+        "alpha-beta-sum": [1, 1, 0],
+        "beta-gamma-sum": [0, 1, 1],
+        "alpha-gamma-sum": [1, 0, 1],
+        "all-positive": [1, 1, 1],
+        "alpha-vs-beta": [1, -1, 0],
+        "gamma-vs-others": [-1, -1, 1],
+    }
+    held = ["all-positive", "alpha-vs-beta", "gamma-vs-others"]
+    tasks = []
+    for family, pattern in patterns.items():
+        for repeat, threshold in enumerate((2.25, 4.75)):
+            direction = np.array(pattern) * rng.uniform(0.75, 1.25, 3)
+            bias = -threshold * direction.sum() + 0.23 * (repeat + 1)
+            tasks.append((family, f"{family}-{repeat}", np.r_[direction, bias]))
+    archive = [archive_pair(family, weights, train) for family, _, weights in tasks if family not in held]
     dictionary = root / "dictionary.json"
     fit_head_dictionary(archive, dictionary, held_out_families=held, vocabulary=VOCAB, labels=LABELS)
     scrambled = [
@@ -75,16 +92,16 @@ def evaluate(root):
     source_fp = (archived_donors @ anchor_design.T).reshape(len(archive), -1)
     source_fp = np.column_stack((source_fp, np.ones(len(archive))))
     fp_decoder = np.linalg.lstsq(source_fp, archived_recipients.reshape(len(archive), -1), rcond=None)[0]
-    for i, family in enumerate(held, 12):
-        p = archive_pair(family, coeff[i], train)
-        d = matrix(p, "donor")
-        truth = (design(cases) @ coeff[i] >= 0).astype(int)
+    for family, task, weights in tasks:
+        if family not in held:
+            continue
+        train_labels = np.where(design(train) @ weights >= 0, 1.0, -1.0)
+        d = fitted(donor_features(train), train_labels)
+        truth = (design(cases) @ weights >= 0).astype(int)
         results = {}
         for arm, model in (("dictionary", dictionary), ("shuffled_pairs", wrong)):
-            out = root / f"{family}-{arm}"
-            translate_head(
-                model, out, family=family, labels=LABELS, donor_weight=p["donor_weight"], donor_bias=p["donor_bias"]
-            )
+            out = root / f"{task}-{arm}"
+            translate_head(model, out, family=family, labels=LABELS, donor_weight=d[:, :-1], donor_bias=d[:, -1])
             results[arm] = [predict_head(out / "manifest.json", text)["class_index"] for text in texts]
         nearest = int(np.argmin(np.linalg.norm(archived_donors - d, axis=(1, 2))))
         target_outputs = anchor_design @ d.T
@@ -100,12 +117,13 @@ def evaluate(root):
             records.append(
                 {
                     "held_out_family": family,
+                    "held_out_task": task,
                     "arm": arm,
                     "cases": len(cases),
                     "correct": int(np.sum(predictions == truth)),
                     "archive_pairs_available": len(archive),
                     "shared_anchor_inputs_available": len(anchors),
-                    "archive_score_queries": len(archive) * len(anchors) if arm == "output_fingerprint" else 0,
+                    "uses_cached_source_fingerprints": arm == "output_fingerprint",
                     "target_score_queries": len(anchors) if arm.startswith("output_") else 0,
                     "target_labels_for_translation": 0,
                 }
@@ -114,15 +132,24 @@ def evaluate(root):
         "version": version("quantfit"),
         "fixture": "synthetic word-count classification",
         "seed": 47,
-        "training_families": [p["family"] for p in archive],
+        "training_families": sorted({p["family"] for p in archive}),
+        "coefficient_sign_and_support": patterns,
+        "training_task_ids": [t for f, t, _ in tasks if f not in held],
+        "held_out_task_ids": [t for f, t, _ in tasks if f in held],
         "held_out_families": held,
         "archive_creation": {
             "shared_unique_training_inputs": len(train),
             "source_family_label_pairs": len(archive) * len(train),
+            "cached_fingerprint_score_queries_once": len(archive) * len(anchors),
             "donor_fits": len(archive),
             "recipient_fits": len(archive),
         },
-        "per_target_donor_creation": {"labeled_training_inputs": len(train), "donor_fits": 1},
+        "per_target_donor_creation": {
+            "labeled_training_inputs": len(train),
+            "donor_fits": 1,
+            "recipient_fits": 0,
+            "shared_target_scores_computed_once": len(anchors),
+        },
         "results": records,
     }
 
