@@ -41,6 +41,8 @@ Exits 4 and 5 are not passes.
 
 ## Release and source scope
 
+**Quantfit 0.82.0.** Import ordinary PEFT linear LoRA adapters as task vectors and export a checkpoint update as an installable adapter. See [LoRA interchange](docs/weightspace.md#ordinary-peft-lora-interchange).
+
 **Quantfit 0.81.0.** Factor checkpoint matrix updates with `quantfit weightspace encode --codec low-rank-v1 --rank 4`. The [codec guide](docs/weightspace.md) describes retained ranks, dense biases, scaled decode and measured errors.
 
 **Quantfit 0.80.0.** Use `quantfit weightspace benchmark-heads --spec benchmark.json --json` for a [paired offline comparison](docs/weightspace.md#matched-query-head-benchmark) at explicit target-query budgets.
