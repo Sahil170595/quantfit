@@ -36,3 +36,13 @@ def test_zero_and_layout(tmp_path):
     np.testing.assert_array_equal(load_file(tmp_path / "result")["w"], base["w"])
     with pytest.raises(WeightspaceError, match="matrix"):
         encode({"x": np.zeros((1, 2, 3))}, {"x": np.ones((1, 2, 3))}, tmp_path / "bad", codec="low-rank-v1", rank=2)
+
+
+@pytest.mark.parametrize("magnitude", [1e-180, 1e180])
+def test_frobenius_relative_scale(tmp_path, magnitude):
+    base = {"w": np.zeros((32, 32))}
+    target = {"w": np.eye(32) * magnitude}
+    out = tmp_path / "bundle"
+    encode(base, target, out, codec="low-rank-v1", rank=1)
+    meta = json.loads((out / "manifest.json").read_text())["metadata"]
+    assert meta["matrix_errors"]["w"]["frobenius_error"] / magnitude == pytest.approx(np.sqrt(31))

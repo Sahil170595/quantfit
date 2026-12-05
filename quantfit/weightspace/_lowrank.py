@@ -51,7 +51,8 @@ def pack(original, wanted, changes, metadata, rank):
         error = values(reconstructed[name]) - values(wanted[name])
         worst = max(worst, float(np.max(np.abs(error), initial=0.0)))
         if delta.ndim == 2:
-            norm = math.hypot(*error.ravel()) if error.size < 1024 else float(np.linalg.norm(error))
+            peak = float(np.max(np.abs(error), initial=0.0))
+            norm = peak * float(np.linalg.norm(error / peak)) if peak else 0.0
             require(math.isfinite(norm), "matrix error exceeds float64 range")
             errors[name] = {"rank": k, "frobenius_error": norm, "factor_bytes": left.nbytes + right.nbytes}
     return payload, dict(metadata, matrix_errors=errors, max_abs_error=worst), reconstructed
