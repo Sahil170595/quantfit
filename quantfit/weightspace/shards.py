@@ -49,14 +49,21 @@ class Span:
     size: int
     dtype: str
     shape: list
+    signature: tuple
 
     def record(self, name, digest):
         return {"name": name, "dtype": self.dtype, "shape": self.shape, "sha256": digest}
 
 
+def _signature(info):
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns)
+
+
 def _shard(path, remaining_header):
     with _open(path) as stream:
-        size = os.fstat(stream.fileno()).st_size
+        observed = os.fstat(stream.fileno())
+        signature = _signature(observed)
+        size = observed.st_size
         raw = stream.read(8)
         require(len(raw) == 8, "truncated shard prefix")
         n = int.from_bytes(raw, "little")
@@ -89,7 +96,7 @@ def _shard(path, remaining_header):
             0 <= begin <= end <= size - 8 - n and end - begin == math.prod(shape) * width,
             "tensor offsets disagree with shape",
         )
-        spans[key] = Span(path, 8 + n + begin, end - begin, dtype, shape)
+        spans[key] = Span(path, 8 + n + begin, end - begin, dtype, shape, signature)
     cursor = 8 + n
     for span in sorted(spans.values(), key=lambda s: (s.offset, s.size)):
         require(span.offset == cursor, "overlapping or noncontiguous shard data")
@@ -146,6 +153,10 @@ def _process(a, b, destination, chunk):
     # Allocate three byte buffers once. Unbuffered I/O and readinto avoid full-tensor copies.
     left, right, out = (bytearray(min(chunk, a.size)) for _ in range(3))
     with _open(a.file) as fa, _open(b.file) as fb:
+        require(
+            _signature(os.fstat(fa.fileno())) == a.signature and _signature(os.fstat(fb.fileno())) == b.signature,
+            "source changed after indexing",
+        )
         fa.seek(a.offset)
         fb.seek(b.offset)
         remaining = a.size
@@ -158,6 +169,10 @@ def _process(a, b, destination, chunk):
                 h.update(buf)
             require(destination.write(ox) == length, "incomplete shard write")
             remaining -= length
+        require(
+            _signature(os.fstat(fa.fileno())) == a.signature and _signature(os.fstat(fb.fileno())) == b.signature,
+            "source changed during streaming",
+        )
     return [h.hexdigest() for h in hashes]
 
 
@@ -227,8 +242,9 @@ def decode_shards(base_index, artifact, out, *, buffer_bytes=DEFAULT_BUFFER):
             )
             path = artifact.parent / expected
             _no_links(path)
-            require(path.stat().st_size == a.size, "incorrect delta size")
-            delta = Span(path, 0, a.size, a.dtype, a.shape)
+            observed = path.stat()
+            require(observed.st_size == a.size, "incorrect delta size")
+            delta = Span(path, 0, a.size, a.dtype, a.shape, _signature(observed))
             filename = f"model-{i:06}.safetensors"
             header = canonical({name: {"dtype": a.dtype, "shape": a.shape, "data_offsets": [0, a.size]}})
             header += b" " * (-len(header) % 8)

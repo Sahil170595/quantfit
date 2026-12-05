@@ -38,3 +38,22 @@ def test_bounded_oversized_roundtrip_and_atomic_failure(tmp_path):
     with pytest.raises(WeightspaceError):
         encode_shards(base, target, tmp_path / "missing", buffer_bytes=512)
     assert not (tmp_path / "missing").exists()
+
+
+def test_refuses_replaced_shard_after_header_scan(tmp_path, monkeypatch):
+    from quantfit.weightspace import shards
+
+    base = index(tmp_path / "base", {"x": np.array([1, 2], dtype="i4")})
+    target = index(tmp_path / "target", {"x": np.array([2, 3], dtype="i4")})
+    original = shards._process
+
+    def replace(a, b, destination, chunk):
+        replacement = b.file.with_suffix(".tmp")
+        save_file({"x": np.array([8, 9], dtype="i4")}, replacement)
+        replacement.replace(b.file)
+        return original(a, b, destination, chunk)
+
+    monkeypatch.setattr(shards, "_process", replace)
+    with pytest.raises(WeightspaceError, match="source changed"):
+        encode_shards(base, target, tmp_path / "output")
+    assert not (tmp_path / "output").exists()

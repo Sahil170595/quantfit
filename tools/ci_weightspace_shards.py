@@ -1,5 +1,6 @@
 """Compare streaming logical identity to one-shot and measure an isolated worker's peak RSS."""
 
+import hashlib
 import json
 import os
 import subprocess
@@ -10,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 import psutil
+from safetensors import safe_open
 from safetensors.numpy import save_file
 
 from quantfit.evidence import _promoter
@@ -56,6 +58,23 @@ def worker(root):
     }
 
 
+def published_digest(root):
+    mapping = json.loads((root / "model.safetensors.index.json").read_text())["weight_map"]
+    records = []
+    for name, member in sorted(mapping.items()):
+        with safe_open(root / member, framework="numpy") as native:
+            assert native.keys() == [name]
+            data = native.get_slice(name)
+            shape, dtype = data.get_shape(), data.get_dtype()
+            assert len(shape) == 1 and dtype == "U32"
+            digest = hashlib.sha256()
+            count = BUFFER // np.dtype("<u4").itemsize
+            for i in range(0, shape[0], count):
+                digest.update(data[i : min(shape[0], i + count)])
+        records.append({"name": name, "dtype": dtype, "shape": shape, "sha256": digest.hexdigest()})
+    return hashlib.sha256(json.dumps(records, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
 def measure(root):
     expected = None
     for d in ("base", "target"):
@@ -75,7 +94,8 @@ def measure(root):
         del arrays, value
     raw = subprocess.check_output([sys.executable, "-I", __file__, "--worker", str(root)], text=True)
     result = json.loads(raw)
-    assert result["logical_sha256"] == expected
+    observed = published_digest(root / "restored")
+    assert observed == result["logical_sha256"] == expected
     (root / "target/part-1.safetensors").unlink()
     try:
         encode_shards(root / "base/index.json", root / "target/index.json", root / "missing", buffer_bytes=BUFFER)
@@ -89,6 +109,7 @@ def measure(root):
         "checkpoint_data_bytes": 64 * MIB,
         "largest_tensor_bytes": 48 * MIB,
         "one_shot_sha256": expected,
+        "published_shards_sha256": observed,
         "missing_shard_published": False,
         **result,
     }
