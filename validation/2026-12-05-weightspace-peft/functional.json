@@ -1,0 +1,17 @@
+{
+  "version": "0.82.0",
+  "torch": "2.13.0+cpu",
+  "peft": "0.22.0",
+  "transformers": "5.17.0",
+  "shape": [
+    3,
+    5
+  ],
+  "rank": 2,
+  "input_rows": 6,
+  "max_logit_tolerance": 1e-05,
+  "native_merge_max_error": 4.76837158203125e-07,
+  "imported_max_error": 4.76837158203125e-07,
+  "exported_max_error": 9.5367431640625e-07,
+  "exported_merge_max_error": 9.5367431640625e-07
+}

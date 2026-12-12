@@ -24,6 +24,15 @@ def add_parser(commands):
     pred = sub.add_parser("predict-head", help="Verify a standalone recipient and score raw text.")
     pred.add_argument("--artifact", required=True, help="Recipient manifest.json path.")
     pred.add_argument("--input-text", required=True, help="Raw text to classify.")
+    imp = sub.add_parser("import-lora", help="Import an ordinary PEFT Linear adapter as a task vector.")
+    imp.add_argument("--base", required=True)
+    imp.add_argument("--adapter", required=True)
+    imp.add_argument("--out", required=True)
+    exp = sub.add_parser("export-lora", help="Factor a checkpoint update into an ordinary PEFT Linear adapter.")
+    for flag in ("--base", "--target", "--out"):
+        exp.add_argument(flag, required=True)
+    exp.add_argument("--rank", type=int, required=True)
+    exp.add_argument("--alpha", type=float)
     dec = sub.add_parser("decode", help="Verify a delta and recover a new SafeTensors checkpoint.")
     dec.add_argument("--base", required=True, help="Base SafeTensors checkpoint.")
     dec.add_argument("--artifact", required=True, help="Bundle manifest.json path.")
@@ -32,7 +41,15 @@ def add_parser(commands):
 
 
 def run(args, emit):
-    from quantfit.weightspace import benchmark_heads, compile_head, decode, encode, predict_head
+    from quantfit.weightspace import (
+        benchmark_heads,
+        compile_head,
+        decode,
+        encode,
+        export_lora,
+        import_lora,
+        predict_head,
+    )
     from quantfit.weightspace.head import load_spec, require
 
     if args.weight_cmd == "encode":
@@ -45,6 +62,10 @@ def run(args, emit):
             group_size=args.group_size,
             rank=args.rank,
         )
+    elif args.weight_cmd == "import-lora":
+        result = import_lora(args.base, args.adapter, args.out)
+    elif args.weight_cmd == "export-lora":
+        result = export_lora(args.base, args.target, args.out, rank=args.rank, alpha=args.alpha)
     elif args.weight_cmd == "benchmark-heads":
         result = benchmark_heads(load_spec(args.spec))
         return emit(

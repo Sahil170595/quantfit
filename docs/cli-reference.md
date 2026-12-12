@@ -35,10 +35,10 @@ Quantfit 0.61.0 adds the all-or-none `screen-summary --control-report PATH --con
 [supplied-control annotation](saved-screen-control-evidence.md) alongside native screen results.
 
 Quantfit 0.57.0 adds reference-action selected-axis forwarding through the native
-CLI `--axis-threshold AXIS=PP` policy. Installation commands below use 0.81.0.
+CLI `--axis-threshold AXIS=PP` policy. Installation commands below use 0.82.0.
 See the [reference action](ci-integration.md#selected-axis-reference-action).
 
-This reference documents quantfit 0.81.0, including pinned alternative probe corpora,
+This reference documents quantfit 0.82.0, including pinned alternative probe corpora,
 private offline adjudication review,
 descriptive two-judge diagnostics,
 capture-backed receiving, whole-target saved adjudication screens and annotation chunks,
@@ -1301,3 +1301,5 @@ Create a quantized delta with `quantfit weightspace encode --codec grouped-int-v
 `quantfit weightspace compile-head --spec compiler.json --out recipient --json` takes a JSON object with recipient_anchors, donor_anchors, donor_weight, donor_bias, vocabulary, labels and optional lowercase. Arrays of anchors are row-paired, weights are class-major. `quantfit weightspace predict-head --artifact recipient/manifest.json --input-text "Alpha beta" --json` verifies the portable recipient and predicts from raw text. See [the compiler contract](weightspace.md).
 
 Run `quantfit weightspace benchmark-heads --spec benchmark.json --json` on disjoint local archive, query and evaluation partitions. The returned trials contain eight arms with per-budget usage, paired outcomes and accuracy. [Benchmark input contract](weightspace.md#matched-query-head-benchmark).
+
+Use `quantfit weightspace import-lora --base base.safetensors --adapter adapter --out vector --json` to import an ordinary linear LoRA adapter. Export an update with `quantfit weightspace export-lora --base base.safetensors --target target.safetensors --rank 2 --alpha 4 --out adapter --json`. [PEFT interchange contract](weightspace.md#ordinary-peft-lora-interchange).
