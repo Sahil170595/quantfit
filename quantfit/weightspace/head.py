@@ -90,6 +90,21 @@ def compile_head(
     require(w.shape == (len(labels), donor.shape[1]) and len(b) == len(labels), "donor head dimensions disagree")
     require(rec.shape[1] == len(vocabulary) < donor.shape[1], "recipient vocabulary must fit a strictly smaller head")
     small_w, small_b, rank = compose(rec, donor, w, b)
+    receipt = publish_head(small_w, small_b, transform, classes, out)
+    return {
+        **receipt,
+        "anchor_count": len(rec),
+        "fit_rank": rank,
+        "donor_width": donor.shape[1],
+        "recipient_width": rec.shape[1],
+        "donor_parameters": w.size + b.size,
+        "recipient_parameters": small_w.size + small_b.size,
+    }
+
+
+def publish_head(weight, bias, transform, classes, out):
+    small_w, small_b = weight.astype("<f4"), bias.astype("<f4")
+    require(np.isfinite(small_w).all() and np.isfinite(small_b).all(), "recipient exceeds finite float32")
     raw, tensors = checkpoint({"weight": small_w, "bias": small_b}, MAX_FILE_BYTES)
     components = [
         ("weights.safetensors", "recipient", raw),
@@ -109,16 +124,7 @@ def compile_head(
         "tensors": records(tensors),
         "files": [file_record(path, blob, role, PHASES) for path, role, blob in components],
     }
-    receipt = publish(out, manifest, {path: blob for path, _, blob in components})
-    return {
-        **receipt,
-        "anchor_count": len(rec),
-        "fit_rank": rank,
-        "donor_width": donor.shape[1],
-        "recipient_width": rec.shape[1],
-        "donor_parameters": w.size + b.size,
-        "recipient_parameters": small_w.size + small_b.size,
-    }
+    return publish(out, manifest, {path: blob for path, _, blob in components})
 
 
 @_public_io

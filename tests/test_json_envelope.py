@@ -119,6 +119,7 @@ def test_the_leaf_set_is_what_we_think_it_is():
     expected = {
         "weightspace import-lora", "weightspace export-lora",
         "weightspace encode-shards", "weightspace decode-shards",
+        "weightspace fit-head-dictionary", "weightspace translate-head",
         "weightspace encode", "weightspace decode", "weightspace compile-head", "weightspace predict-head", "weightspace benchmark-heads",
         "check", "list", "plan", "probe", "verify", "verify-safety", "inspect-run", "inspect-recover", "screen", "screen-summary", "screen-compare", "emit",
         "calibrate sheet", "calibrate ingest", "calibrate extract", "calibrate strata", "calibrate paired", "calibrate compare-judges", "calibrate observe-judge", "calibrate compare-observed-judge", "calibrate review prepare", "calibrate review apply", "calibrate chunks prepare", "calibrate chunks collect", "calibrate chunks validate", "calibrate chunks packets", "probes bundle", "calibrate reconcile", "gate", "t0", "reproduce", "audit", "quantize", "resolution",
@@ -209,6 +210,16 @@ _CASES = [
             "--out",
             "destination",
         ],
+        2,
+    ),
+    (
+        "weightspace fit-head-dictionary",
+        ["weightspace", "fit-head-dictionary", "--spec", "absent", "--out", "destination"],
+        2,
+    ),
+    (
+        "weightspace translate-head",
+        ["weightspace", "translate-head", "--dictionary", "missing", "--spec", "absent", "--out", "destination"],
         2,
     ),
     ("weightspace benchmark-heads", ["weightspace", "benchmark-heads", "--spec", "absent.json"], 2),
