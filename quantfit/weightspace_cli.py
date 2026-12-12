@@ -24,6 +24,12 @@ def add_parser(commands):
     pred = sub.add_parser("predict-head", help="Verify a standalone recipient and score raw text.")
     pred.add_argument("--artifact", required=True, help="Recipient manifest.json path.")
     pred.add_argument("--input-text", required=True, help="Raw text to classify.")
+    for name, second in (("encode-shards", "--target-index"), ("decode-shards", "--artifact")):
+        sh = sub.add_parser(name, help="Stream indexed SafeTensors through a bounded XOR buffer.")
+        sh.add_argument("--base-index", required=True)
+        sh.add_argument(second, required=True)
+        sh.add_argument("--out", required=True)
+        sh.add_argument("--buffer-bytes", type=int, default=4194304)
     imp = sub.add_parser("import-lora", help="Import an ordinary PEFT Linear adapter as a task vector.")
     imp.add_argument("--base", required=True)
     imp.add_argument("--adapter", required=True)
@@ -45,7 +51,9 @@ def run(args, emit):
         benchmark_heads,
         compile_head,
         decode,
+        decode_shards,
         encode,
+        encode_shards,
         export_lora,
         import_lora,
         predict_head,
@@ -62,6 +70,10 @@ def run(args, emit):
             group_size=args.group_size,
             rank=args.rank,
         )
+    elif args.weight_cmd == "encode-shards":
+        result = encode_shards(args.base_index, args.target_index, args.out, buffer_bytes=args.buffer_bytes)
+    elif args.weight_cmd == "decode-shards":
+        result = decode_shards(args.base_index, args.artifact, args.out, buffer_bytes=args.buffer_bytes)
     elif args.weight_cmd == "import-lora":
         result = import_lora(args.base, args.adapter, args.out)
     elif args.weight_cmd == "export-lora":
