@@ -13,7 +13,7 @@ from quantfit.bundle import BundleError, _read
 from quantfit.bundle_transport import _publish_archive, _publish_flat_bundle
 from quantfit.safety.retention_io import RetainedLabelsError
 
-from . import _lowbit, _vectors
+from . import _lowbit, _lowrank, _vectors
 from ._tensors import (
     MAX_FILE_BYTES,
     MAX_MANIFEST_BYTES,
@@ -77,17 +77,22 @@ def encode(
     out,
     *,
     codec: str = XOR,
+    rank: int | None = None,
     bits: int | None = None,
     group_size: int | None = None,
     max_bytes: int = MAX_FILE_BYTES,
 ) -> dict:
     """Publish a new local artifact. Inputs are SafeTensors paths or named NumPy arrays."""
-    require(codec in (XOR, _vectors.TASK, _lowbit.LOWBIT), "unsupported weight-space codec")
+    require(codec in (XOR, _vectors.TASK, _lowbit.LOWBIT, _lowrank.LOWRANK), "unsupported weight-space codec")
     params = {}
     if codec == _lowbit.LOWBIT:
         params = _lowbit.parameters(4 if bits is None else bits, 64 if group_size is None else group_size)
     else:
         require(bits is None and group_size is None, "bit and group settings require grouped-int-v1")
+    if codec == _lowrank.LOWRANK:
+        params = _lowrank.parameters(rank)
+    else:
+        require(rank is None, "rank requires low-rank-v1")
     base_raw, original = checkpoint(base, max_bytes)
     _, wanted = checkpoint(target, max_bytes)
     require(bool(original) and original.keys() == wanted.keys(), "incompatible or empty tensor inventory")
@@ -96,6 +101,8 @@ def encode(
         changes, metadata, reconstructed = _vectors.extract(original, wanted)
         if codec == _lowbit.LOWBIT:
             changes, metadata, reconstructed = _lowbit.pack(original, wanted, changes, metadata, **params)
+        if codec == _lowrank.LOWRANK:
+            changes, metadata, reconstructed = _lowrank.pack(original, wanted, changes, metadata, params["rank"])
         ids["reconstructed"] = identity(reconstructed)
     else:
         unchanged, changes = [], {}
@@ -171,8 +178,12 @@ def decode(base, artifact, out, *, scale: float = 1.0, max_bytes: int = MAX_FILE
         supplied = declaration.get("parameters")
         require(isinstance(supplied, dict), "missing group parameters")
         params = _lowbit.parameters(supplied.get("bits"), supplied.get("group_size"))
+    if codec == _lowrank.LOWRANK:
+        supplied = declaration.get("parameters")
+        require(isinstance(supplied, dict), "missing low-rank parameters")
+        params = _lowrank.parameters(supplied.get("rank"))
     require(
-        codec in (XOR, _vectors.TASK, _lowbit.LOWBIT)
+        codec in (XOR, _vectors.TASK, _lowbit.LOWBIT, _lowrank.LOWRANK)
         and canonical(declaration) == canonical({"id": codec, "exact": codec == XOR, "parameters": params}),
         "unsupported codec declaration",
     )
@@ -192,6 +203,8 @@ def decode(base, artifact, out, *, scale: float = 1.0, max_bytes: int = MAX_FILE
     if codec != XOR:
         if codec == _lowbit.LOWBIT:
             delta = _lowbit.unpack(original, delta, doc.get("metadata"), **params)
+        if codec == _lowrank.LOWRANK:
+            delta = _lowrank.unpack(original, delta, doc.get("metadata"), params["rank"])
         result = _vectors.restore(original, delta, doc, scale)
     else:
         require(isinstance(doc.get("metadata"), dict), "missing codec metadata")

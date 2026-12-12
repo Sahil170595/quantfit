@@ -1,0 +1,26 @@
+{
+  "version": "0.81.0",
+  "numpy": "2.4.6",
+  "trials": [
+    {
+      "rank": 2,
+      "frobenius_error": 1.0,
+      "factor_bytes": 112,
+      "requested_rank": 2,
+      "loaded_max_logit_error": 1.0,
+      "declared_logit_tolerance": 1.0,
+      "cold_bytes": 2301,
+      "incremental_bytes": 2033
+    },
+    {
+      "rank": 3,
+      "frobenius_error": 0.0,
+      "factor_bytes": 168,
+      "requested_rank": 4,
+      "loaded_max_logit_error": 0.0,
+      "declared_logit_tolerance": 0.0,
+      "cold_bytes": 2357,
+      "incremental_bytes": 2089
+    }
+  ]
+}

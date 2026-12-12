@@ -41,6 +41,8 @@ Exits 4 and 5 are not passes.
 
 ## Release and source scope
 
+**Quantfit 0.81.0.** Factor checkpoint matrix updates with `quantfit weightspace encode --codec low-rank-v1 --rank 4`. The [codec guide](docs/weightspace.md) describes retained ranks, dense biases, scaled decode and measured errors.
+
 **Quantfit 0.80.0.** Use `quantfit weightspace benchmark-heads --spec benchmark.json --json` for a [paired offline comparison](docs/weightspace.md#matched-query-head-benchmark) at explicit target-query budgets.
 
 **Quantfit 0.79.0.** Compile a smaller classifier with `quantfit weightspace compile-head --spec compiler.json --out recipient`, then run `quantfit weightspace predict-head --artifact recipient/manifest.json --input-text "alpha beta"`. The [compiler contract](docs/weightspace.md) specifies the feature transform and label order.
@@ -136,7 +138,7 @@ It does not establish authenticated curation, sensitivity or scientific GO.
 
 This README also covers the [retained-label workflow](docs/retained-labels.md), descriptive [calibration strata](docs/calibration-strata.md), [paired-label diagnostics](docs/calibration-paired.md), explicit [local label review](docs/label-review.md) and [conditional resolution requirements](docs/screen-resolution.md#explicit-requirement-0410).
 
-Install with `pip install "quantfit[inspect,gguf]==0.80.0"`.
+Install with `pip install "quantfit[inspect,gguf]==0.81.0"`.
 
 The observation runs the pinned judge over the original held completions.
 Use its receipt's raw SHA-256 for the offline comparison against one complete

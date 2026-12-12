@@ -449,6 +449,7 @@ cross-release runs have been compared; the 0.5 screen has not run).
 |---|---|---|---|
 | `--codec` / `--scale` | weightspace encode, decode | Apply a checked floating-point task vector at a finite multiplier. | `validation/2026-11-27-weightspace-vectors/` |
 | `--bits` / `--group-size` | weightspace encode | Encode symmetric 4-bit or 8-bit deltas with explicit quantization groups. | `validation/2026-11-27-weightspace-lowbit/` |
+| `--rank` | weightspace encode | Truncate rectangular matrix updates and compare decoded logits. | `validation/2026-12-05-weightspace-lowrank/` |
 | `--base` | weightspace encode, decode | Supply the local SafeTensors base. Decoding checks its logical tensor identity against the manifest. | `tests/test_weightspace.py` |
 | `--target` | weightspace encode | Supply the checkpoint whose tensors the delta reconstructs. | `validation/2026-11-27-weightspace-lossless/` |
 | `--artifact` | weightspace decode | Read the manifest and verify the component sizes, digests and reconstructed tensor commitments. | `tests/test_weightspace.py` |
