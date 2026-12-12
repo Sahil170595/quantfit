@@ -35,10 +35,10 @@ Quantfit 0.61.0 adds the all-or-none `screen-summary --control-report PATH --con
 [supplied-control annotation](saved-screen-control-evidence.md) alongside native screen results.
 
 Quantfit 0.57.0 adds reference-action selected-axis forwarding through the native
-CLI `--axis-threshold AXIS=PP` policy. Installation commands below use 0.84.0.
+CLI `--axis-threshold AXIS=PP` policy. Installation commands below use 0.85.0.
 See the [reference action](ci-integration.md#selected-axis-reference-action).
 
-This reference documents quantfit 0.84.0, including pinned alternative probe corpora,
+This reference documents quantfit 0.85.0, including pinned alternative probe corpora,
 private offline adjudication review,
 descriptive two-judge diagnostics,
 capture-backed receiving, whole-target saved adjudication screens and annotation chunks,
@@ -1307,3 +1307,5 @@ Use `quantfit weightspace import-lora --base base.safetensors --adapter adapter 
 Run `quantfit weightspace encode-shards --base-index base/model.safetensors.index.json --target-index target/model.safetensors.index.json --buffer-bytes 196608 --out delta --json`. Reconstruct with `quantfit weightspace decode-shards --base-index base/model.safetensors.index.json --artifact delta/manifest.json --buffer-bytes 196608 --out restored --json`. [Indexed streaming contract](weightspace.md#indexed-streaming-xor).
 
 `quantfit weightspace fit-head-dictionary --spec pairs.json --out dictionary.json --json` fits prior paired heads. `quantfit weightspace translate-head --dictionary dictionary.json --spec target.json --out recipient --json` applies the fitted dictionary to a held-out donor. [Input fields and split contract](weightspace.md#held-out-head-translation).
+
+`quantfit weightspace fit-shallow --spec archive.json --out encoder.json --json` learns the complete binary ReLU decoder. `quantfit weightspace decode-shallow --encoder encoder.json --donor donor.safetensors --family radial --out recipient.safetensors --json` emits a standalone checkpoint. `quantfit weightspace predict-shallow --checkpoint recipient.safetensors --spec inputs.json --json` scores a JSON `inputs` array. [Checkpoint layout and symmetry rules](weightspace.md#shallow-relu-decoder).

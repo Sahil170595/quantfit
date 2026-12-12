@@ -1,0 +1,383 @@
+{
+  "version": "0.85.0",
+  "fixture": "synthetic 2-D binary boundaries",
+  "seed": 73,
+  "source_families": [
+    "x_axis",
+    "y_axis",
+    "sum",
+    "difference"
+  ],
+  "source_donor_initialization_seeds": [
+    17,
+    43
+  ],
+  "held_out_donor_initialization_seeds": [
+    61,
+    89
+  ],
+  "total_held_out_donor_fits": 8,
+  "held_out_families": [
+    "radial",
+    "bilinear"
+  ],
+  "tasks_per_family": 2,
+  "archive_creation": {
+    "donor_fits": 16,
+    "recipient_fits": 8,
+    "training_inputs_per_task": 128,
+    "unique_task_input_labels": 1024,
+    "output_fingerprint_calls_once": 128
+  },
+  "target_donor_training_inputs_per_task": 128,
+  "target_labels_for_decode": 0,
+  "donor_width": 7,
+  "recipient_width": 3,
+  "recipient_parameter_count": 13,
+  "trials": [
+    {
+      "family": "radial",
+      "task": 0,
+      "donor_initialization_seed": 61,
+      "shuffled_target_donor_family": "bilinear",
+      "cases": 96,
+      "fresh_process_prediction_checked": true,
+      "planted_donor_max_logit_error": 2.220446049250313e-16,
+      "planted_feature_max_abs_error": 0.0,
+      "planted_recipient_max_logit_error": 0.0,
+      "arms": {
+        "invariant": {
+          "correct": 61,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "shuffled_pairs": {
+          "correct": 49,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "shuffled_target_donor": {
+          "correct": 66,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "raw_weights": {
+          "correct": 48,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "magnitude_pruning": {
+          "correct": 66,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "output_fingerprint": {
+          "correct": 49,
+          "archive_pairs_available": 16,
+          "target_queries": 8
+        }
+      }
+    },
+    {
+      "family": "radial",
+      "task": 0,
+      "donor_initialization_seed": 89,
+      "shuffled_target_donor_family": "bilinear",
+      "cases": 96,
+      "fresh_process_prediction_checked": false,
+      "planted_donor_max_logit_error": 2.220446049250313e-16,
+      "planted_feature_max_abs_error": 0.0,
+      "planted_recipient_max_logit_error": 0.0,
+      "arms": {
+        "invariant": {
+          "correct": 63,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "shuffled_pairs": {
+          "correct": 47,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "shuffled_target_donor": {
+          "correct": 66,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "raw_weights": {
+          "correct": 44,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "magnitude_pruning": {
+          "correct": 66,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "output_fingerprint": {
+          "correct": 55,
+          "archive_pairs_available": 16,
+          "target_queries": 8
+        }
+      }
+    },
+    {
+      "family": "radial",
+      "task": 1,
+      "donor_initialization_seed": 61,
+      "shuffled_target_donor_family": "bilinear",
+      "cases": 96,
+      "fresh_process_prediction_checked": false,
+      "planted_donor_max_logit_error": 2.220446049250313e-16,
+      "planted_feature_max_abs_error": 0.0,
+      "planted_recipient_max_logit_error": 0.0,
+      "arms": {
+        "invariant": {
+          "correct": 61,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "shuffled_pairs": {
+          "correct": 41,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "shuffled_target_donor": {
+          "correct": 44,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "raw_weights": {
+          "correct": 53,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "magnitude_pruning": {
+          "correct": 66,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "output_fingerprint": {
+          "correct": 61,
+          "archive_pairs_available": 16,
+          "target_queries": 8
+        }
+      }
+    },
+    {
+      "family": "radial",
+      "task": 1,
+      "donor_initialization_seed": 89,
+      "shuffled_target_donor_family": "bilinear",
+      "cases": 96,
+      "fresh_process_prediction_checked": false,
+      "planted_donor_max_logit_error": 1.1102230246251565e-16,
+      "planted_feature_max_abs_error": 0.0,
+      "planted_recipient_max_logit_error": 0.0,
+      "arms": {
+        "invariant": {
+          "correct": 59,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "shuffled_pairs": {
+          "correct": 44,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "shuffled_target_donor": {
+          "correct": 63,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "raw_weights": {
+          "correct": 53,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "magnitude_pruning": {
+          "correct": 79,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "output_fingerprint": {
+          "correct": 65,
+          "archive_pairs_available": 16,
+          "target_queries": 8
+        }
+      }
+    },
+    {
+      "family": "bilinear",
+      "task": 0,
+      "donor_initialization_seed": 61,
+      "shuffled_target_donor_family": "radial",
+      "cases": 96,
+      "fresh_process_prediction_checked": false,
+      "planted_donor_max_logit_error": 2.220446049250313e-16,
+      "planted_feature_max_abs_error": 0.0,
+      "planted_recipient_max_logit_error": 0.0,
+      "arms": {
+        "invariant": {
+          "correct": 66,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "shuffled_pairs": {
+          "correct": 46,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "shuffled_target_donor": {
+          "correct": 65,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "raw_weights": {
+          "correct": 49,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "magnitude_pruning": {
+          "correct": 81,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "output_fingerprint": {
+          "correct": 72,
+          "archive_pairs_available": 16,
+          "target_queries": 8
+        }
+      }
+    },
+    {
+      "family": "bilinear",
+      "task": 0,
+      "donor_initialization_seed": 89,
+      "shuffled_target_donor_family": "radial",
+      "cases": 96,
+      "fresh_process_prediction_checked": false,
+      "planted_donor_max_logit_error": 2.220446049250313e-16,
+      "planted_feature_max_abs_error": 0.0,
+      "planted_recipient_max_logit_error": 0.0,
+      "arms": {
+        "invariant": {
+          "correct": 66,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "shuffled_pairs": {
+          "correct": 47,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "shuffled_target_donor": {
+          "correct": 67,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "raw_weights": {
+          "correct": 58,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "magnitude_pruning": {
+          "correct": 71,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "output_fingerprint": {
+          "correct": 38,
+          "archive_pairs_available": 16,
+          "target_queries": 8
+        }
+      }
+    },
+    {
+      "family": "bilinear",
+      "task": 1,
+      "donor_initialization_seed": 61,
+      "shuffled_target_donor_family": "radial",
+      "cases": 96,
+      "fresh_process_prediction_checked": false,
+      "planted_donor_max_logit_error": 2.220446049250313e-16,
+      "planted_feature_max_abs_error": 0.0,
+      "planted_recipient_max_logit_error": 0.0,
+      "arms": {
+        "invariant": {
+          "correct": 65,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "shuffled_pairs": {
+          "correct": 44,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "shuffled_target_donor": {
+          "correct": 50,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "raw_weights": {
+          "correct": 38,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "magnitude_pruning": {
+          "correct": 52,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "output_fingerprint": {
+          "correct": 68,
+          "archive_pairs_available": 16,
+          "target_queries": 8
+        }
+      }
+    },
+    {
+      "family": "bilinear",
+      "task": 1,
+      "donor_initialization_seed": 89,
+      "shuffled_target_donor_family": "radial",
+      "cases": 96,
+      "fresh_process_prediction_checked": false,
+      "planted_donor_max_logit_error": 2.220446049250313e-16,
+      "planted_feature_max_abs_error": 0.0,
+      "planted_recipient_max_logit_error": 0.0,
+      "arms": {
+        "invariant": {
+          "correct": 58,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "shuffled_pairs": {
+          "correct": 55,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "shuffled_target_donor": {
+          "correct": 48,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "raw_weights": {
+          "correct": 50,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "magnitude_pruning": {
+          "correct": 74,
+          "archive_pairs_available": 16,
+          "target_queries": 0
+        },
+        "output_fingerprint": {
+          "correct": 70,
+          "archive_pairs_available": 16,
+          "target_queries": 8
+        }
+      }
+    }
+  ]
+}
