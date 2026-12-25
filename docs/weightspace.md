@@ -100,3 +100,41 @@ within this tolerance, report the space as undefined. The same applies to zero
 updates and nonmatrices. JSON null always means undefined. Expect a dense CPU
 SVD per nonzero donor matrix and quadratic pair counts. These diagnostics
 measure parameter geometry and cannot predict task accuracy.
+
+## Conflict-aware merging
+
+The [TIES procedure](https://arxiv.org/pdf/2306.01708) trims small updates,
+elects the sign with greater mass and averages aligned entries. Reuse the
+[interference inputs](#task-interference), optionally adding weights:
+
+```json
+{"donors":{"east":"east.safetensors","west":"west.safetensors"},"weights":{"east":1,"west":2}}
+```
+
+```sh
+quantfit weightspace merge-ties --base base.safetensors --spec tasks.json --keep 0.2 --scale 1 --out merged.safetensors --json
+```
+
+The SDK exposes `quantfit.weightspace.merge_ties(base, donors, out, keep=0.2,
+weights=None, scale=1.0)`. The standalone SafeTensors output preserves shapes,
+dtypes and immutable non-floating buffers. No model configuration is copied.
+The receipt binds the inputs and merged checkpoint by logical digest.
+
+1. For each donor, subtract the common base in float64. Keep the largest
+   absolute updates across **all** floating tensors, before weighting. The slot
+   count is the ceiling of the decimal fraction times the total coordinate
+   count. Use a fraction in [0, 1]. Resolve equal magnitudes by sorted tensor
+   name and C-order position. Zero slots never vote.
+2. Each nonzero retained entry votes with its signed value times its positive
+   donor weight. Weights default to one and must cover every donor. Resolve
+   near-cancellation with accurate summation of the float64 products. Equal
+   opposing mass abstains, leaving the coordinate at the base. Reject
+   unrepresentable products or totals.
+3. Take the weighted mean of the nonzero entries agreeing with that sign,
+   using only their weights in the denominator. Add the scaled result to
+   the base and cast once to its dtype. A scale of zero preserves the base.
+
+Equal weights recover the unweighted rule with the stated tie choices.
+Counts refer to coordinates before scaling and casting. This dense CPU
+operation materializes every donor update. Check held-out behavior after
+merging because sign agreement alone cannot establish task performance.

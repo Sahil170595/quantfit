@@ -20,6 +20,12 @@ def add_parser(commands):
     pairs.add_argument("--base", required=True)
     pairs.add_argument("--spec", required=True, help="JSON object with a donors mapping of labels to local paths.")
     pairs.add_argument("--rank", type=int, default=1)
+    ties = sub.add_parser("merge-ties", help="Trim and merge compatible donor updates by signed mass.")
+    ties.add_argument("--base", required=True)
+    ties.add_argument("--spec", required=True, help="JSON donors mapping and optional weights.")
+    ties.add_argument("--keep", type=float, default=0.2, help="Fraction retained per donor before voting.")
+    ties.add_argument("--scale", type=float, default=1.0)
+    ties.add_argument("--out", required=True, help="New standalone SafeTensors checkpoint.")
     comp = sub.add_parser("compile-head", help="Fit and export a standalone smaller classifier.")
     comp.add_argument("--spec", required=True, help="Local JSON compiler input.")
     comp.add_argument("--out", required=True, help="New recipient bundle directory.")
@@ -80,6 +86,7 @@ def run(args, emit):
         fit_shallow_encoder,
         import_lora,
         interference,
+        merge_ties,
         predict_head,
         predict_shallow,
         translate_head,
@@ -95,6 +102,12 @@ def run(args, emit):
             bits=args.bits,
             group_size=args.group_size,
             rank=args.rank,
+        )
+    elif args.weight_cmd == "merge-ties":
+        spec = load_spec(args.spec)
+        require({"donors"} <= spec.keys() <= {"donors", "weights"}, "expected donors and optional weights")
+        result = merge_ties(
+            args.base, spec["donors"], args.out, keep=args.keep, scale=args.scale, weights=spec.get("weights")
         )
     elif args.weight_cmd == "interference":
         spec = load_spec(args.spec)

@@ -1,0 +1,72 @@
+{
+  "version": "0.87.0",
+  "fixture": "independent Gaussian source fits and unseen control direction",
+  "seed": 801,
+  "train_per_source": 128,
+  "test_per_task": 512,
+  "correct": {
+    "ties": {
+      "source_x": 466,
+      "source_y": 287,
+      "held_control": 267
+    },
+    "weighted_addition": {
+      "source_x": 390,
+      "source_y": 363,
+      "held_control": 277
+    }
+  },
+  "merge": {
+    "codec": "ties-merge-v1",
+    "identities": {
+      "base": "b7a818acd1f0c8d2612003577e4196c17bb5f514895cf1dd8e405556a4f6c991",
+      "donors": {
+        "source_x": "4e2225bf4a28a88e45a45ae01a8f7733257fe527bae2fcd160c0c60d10bdcfa7",
+        "source_y": "9234e473790f8b1a65de0fe737553f7bdc51ee79b3506d83088060875fc2f38a"
+      },
+      "merged": "a4cc172a67b6cde18f887dee5598bf36704f16369e2d2e9f1484b91aaad5a9b5"
+    },
+    "sha256": "5e9bfc788469bb27b450e0106465ab50722eb2caed44ad935855e8bf02326933",
+    "bytes": 112,
+    "keep": 0.5,
+    "retained_slots_per_donor": 3,
+    "coordinates": 6,
+    "weights": {
+      "source_x": 0.5,
+      "source_y": 0.5
+    },
+    "scale": 1.0,
+    "conflicting": 1,
+    "tied_mass": 0,
+    "all_zero": 3,
+    "merged_nonzero": 3
+  },
+  "hand_check": {
+    "max_abs_error": 0.0,
+    "receipt": {
+      "codec": "ties-merge-v1",
+      "identities": {
+        "base": "b44a313d918c527fa7fe85e9ea885d47d33ac7d0f0809f98573dddc8e197a7d2",
+        "donors": {
+          "a": "0ba3af9b70734b8bd78756e86d6d4965d50dfdf9547aa176c18e9934d425839b",
+          "b": "7dee7de30149660575b6b453a2f605a436b0b85f42d5847abfc58a75a42858bc"
+        },
+        "merged": "96a1c2074f19d12fbd6d426388af75055473705201b222eef94887bcd6f6f398"
+      },
+      "sha256": "47bb5812f3968072a727ddf43479a34c7376328584bcd325d03b9dfb634bdf72",
+      "bytes": 112,
+      "keep": 0.5,
+      "retained_slots_per_donor": 3,
+      "coordinates": 6,
+      "weights": {
+        "a": 1.0,
+        "b": 1.0
+      },
+      "scale": 1.0,
+      "conflicting": 2,
+      "tied_mass": 1,
+      "all_zero": 3,
+      "merged_nonzero": 2
+    }
+  }
+}

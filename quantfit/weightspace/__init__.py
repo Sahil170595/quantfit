@@ -9,6 +9,7 @@ from .interference import interference
 from .lora import export_lora, import_lora
 from .shallow import decode_shallow, fit_shallow_encoder, predict_shallow, shallow_features
 from .shards import decode_shards, encode_shards
+from .ties import merge_ties
 
 __all__ = [
     "WeightspaceError",
@@ -24,6 +25,7 @@ __all__ = [
     "fit_shallow_encoder",
     "import_lora",
     "interference",
+    "merge_ties",
     "predict_head",
     "predict_shallow",
     "shallow_features",

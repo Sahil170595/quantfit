@@ -118,6 +118,7 @@ def test_the_leaf_set_is_what_we_think_it_is():
     leaves = {" ".join(p) for p in _leaf_commands()}
     expected = {
         "weightspace interference",
+        "weightspace merge-ties",
         "weightspace import-lora", "weightspace export-lora",
         "weightspace encode-shards", "weightspace decode-shards",
         "weightspace fit-head-dictionary", "weightspace translate-head",
@@ -251,6 +252,11 @@ _CASES = [
         2,
     ),
     ("weightspace interference", ["weightspace", "interference", "--base", "absent", "--spec", "absent"], 2),
+    (
+        "weightspace merge-ties",
+        ["weightspace", "merge-ties", "--base", "absent", "--spec", "absent", "--out", "absent"],
+        2,
+    ),
     ("weightspace benchmark-heads", ["weightspace", "benchmark-heads", "--spec", "absent.json"], 2),
     ("weightspace compile-head", ["weightspace", "compile-head", "--spec", "absent.json", "--out", "absent-output"], 2),
     (
