@@ -1,0 +1,50 @@
+{
+  "version": "0.91.0",
+  "seed": 491,
+  "identical_mean_kl_nats": 0.0,
+  "scalar_reference_abs_error": 1.1102230246251565e-16,
+  "quantized": {
+    "schema": "token-drift/v1",
+    "direction": "donor_to_recipient",
+    "vocab_sha256": "42b3415e8cd57b8dfc5fa96e5f93e11304d6eea35cf0ff1c91ff29025b1e5177",
+    "alignment_sha256": "d6ad442cfb0c72d34c5bf9987f9eab846462f28a55c55d0b0aa0e6fd170f6445",
+    "scored_logits_sha256": {
+      "donor": "10008ffce4e99932aa413d488bce8d8b27d96bf3a177a0f5b5fa391e3f7c3b35",
+      "recipient": "7133b1c2778ba3781bc9b6c52a97f03123293c8e3b5a62ec2ed4a6a00bd3dfea"
+    },
+    "count": 4,
+    "mean_kl_nats": 0.0009099920505726231,
+    "by_position": [
+      {
+        "count": 0,
+        "mean_kl_nats": null
+      },
+      {
+        "count": 1,
+        "mean_kl_nats": 0.0008294564772530348
+      },
+      {
+        "count": 2,
+        "mean_kl_nats": 0.0008934299594612994
+      },
+      {
+        "count": 1,
+        "mean_kl_nats": 0.0010236518061148589
+      }
+    ],
+    "by_sequence": [
+      {
+        "count": 2,
+        "mean_kl_nats": 0.000911521496442476
+      },
+      {
+        "count": 2,
+        "mean_kl_nats": 0.0009084626047027702
+      }
+    ],
+    "identities": {
+      "donor": "5b66e93885fd5339ec123bb97e1108c436e016e1009f7ef6bd65d362edc8483b",
+      "recipient": "545e5ebe98fac15b7a85217e22ce774d2f9105d571a1da932d92066a30ddb0e9"
+    }
+  }
+}

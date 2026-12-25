@@ -1,0 +1,81 @@
+{
+  "version": "0.94.0",
+  "enumerated": {
+    "schema": "paired-interval/v1",
+    "contrast": "recipient-minus-donor",
+    "records_sha256": "eea3a77c8cf5ce7bf073a64ad66aeea17d373506469cf0b3ce81392a0e93a17b",
+    "observations": 4,
+    "examples": 2,
+    "families": 2,
+    "seeds": 2,
+    "seed_scope": "crossed",
+    "confidence": 0.625,
+    "method": "enumerate",
+    "seed": null,
+    "draws": 16,
+    "estimate": 0.125,
+    "status": "measured",
+    "interval": [
+      -0.5,
+      0.5
+    ]
+  },
+  "seeded": {
+    "schema": "paired-interval/v1",
+    "contrast": "recipient-minus-donor",
+    "records_sha256": "eea3a77c8cf5ce7bf073a64ad66aeea17d373506469cf0b3ce81392a0e93a17b",
+    "observations": 4,
+    "examples": 2,
+    "families": 2,
+    "seeds": 2,
+    "seed_scope": "crossed",
+    "confidence": 0.625,
+    "method": "bootstrap",
+    "seed": 2791,
+    "draws": 1000,
+    "estimate": 0.125,
+    "status": "measured",
+    "interval": [
+      -0.25,
+      0.75
+    ]
+  },
+  "unequal_family_sizes": {
+    "schema": "paired-interval/v1",
+    "contrast": "recipient-minus-donor",
+    "records_sha256": "f55a73a15abe6b86c3d52b923ed3bfbd375506551b434e537ef23ad068707d52",
+    "observations": 6,
+    "examples": 3,
+    "families": 2,
+    "seeds": 2,
+    "seed_scope": "crossed",
+    "confidence": 0.625,
+    "method": "bootstrap",
+    "seed": 2791,
+    "draws": 1000,
+    "estimate": 0.125,
+    "status": "measured",
+    "interval": [
+      -0.25,
+      0.75
+    ]
+  },
+  "one_family": {
+    "schema": "paired-interval/v1",
+    "contrast": "recipient-minus-donor",
+    "records_sha256": "615e69afba200a0b84e14d861b5a82d15205f9a8125d047615799a6bb6ca2c9b",
+    "observations": 2,
+    "examples": 1,
+    "families": 1,
+    "seeds": 2,
+    "seed_scope": "crossed",
+    "confidence": 0.625,
+    "method": "bootstrap",
+    "seed": 2791,
+    "draws": 0,
+    "estimate": -0.25,
+    "status": "unresolved",
+    "interval": null,
+    "reason": "insufficient-families"
+  }
+}

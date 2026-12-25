@@ -173,6 +173,12 @@ def decode(base, artifact, out, *, scale: float = 1.0, max_bytes: int = MAX_FILE
     """Verify all commitments and write a new SafeTensors checkpoint without replacing an existing file."""
     path = Path(artifact)
     doc = read_json(_read(path, MAX_MANIFEST_BYTES))
+    result = _restore(base, path, doc, scale, max_bytes)
+    return _write_output(result, out, doc["codec"]["id"], scale, max_bytes)
+
+
+def _restore(base, path, doc, scale, max_bytes):
+    """Use exactly the supplied manifest snapshot, including when a caller pins its digest."""
     require(doc.get("schema") == SCHEMA, "unsupported weight-space manifest schema")
     declaration = doc.get("codec")
     require(isinstance(declaration, dict), "missing codec declaration")
@@ -180,8 +186,7 @@ def decode(base, artifact, out, *, scale: float = 1.0, max_bytes: int = MAX_FILE
     if codec == "mixed-rank-v1":
         from .mixed import restore_mixed
 
-        result = restore_mixed(base, path, doc, scale, max_bytes)
-        return _write_output(result, out, codec, scale, max_bytes)
+        return restore_mixed(base, path, doc, scale, max_bytes)
     params = {}
     if codec == _lowbit.LOWBIT:
         supplied = declaration.get("parameters")
@@ -238,7 +243,7 @@ def decode(base, artifact, out, *, scale: float = 1.0, max_bytes: int = MAX_FILE
             and identity(result) == ids.get("target"),
             "decoded tensor commitment mismatch",
         )
-    return _write_output(result, out, codec, scale, max_bytes)
+    return result
 
 
 def _write_output(result, out, codec, scale, max_bytes):
