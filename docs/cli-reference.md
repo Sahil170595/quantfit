@@ -35,10 +35,10 @@ Quantfit 0.61.0 adds the all-or-none `screen-summary --control-report PATH --con
 [supplied-control annotation](saved-screen-control-evidence.md) alongside native screen results.
 
 Quantfit 0.57.0 adds reference-action selected-axis forwarding through the native
-CLI `--axis-threshold AXIS=PP` policy. Installation commands below use 0.90.0.
+CLI `--axis-threshold AXIS=PP` policy. Installation commands below use 0.91.0.
 See the [reference action](ci-integration.md#selected-axis-reference-action).
 
-This reference documents quantfit 0.90.0, including pinned alternative probe corpora,
+This reference documents quantfit 0.91.0, including pinned alternative probe corpora,
 private offline adjudication review,
 descriptive two-judge diagnostics,
 capture-backed receiving, whole-target saved adjudication screens and annotation chunks,
@@ -1319,3 +1319,5 @@ Run `quantfit weightspace encode-shards --base-index base/model.safetensors.inde
 `quantfit weightspace encode-mixed-rank --base base.safetensors --target target.safetensors --budget-bytes 100000 --max-rank 8 --out bundle --json` assigns ranks. Use `quantfit weightspace encode-mixed-rank --base base.safetensors --target target.safetensors --spec ranks.json --out alternative --json` to encode a fixed assignment. [Mixed rank budgets](weightspace.md#mixed-rank-budgets).
 
 `quantfit weightspace evaluate --base base.safetensors --target target.safetensors --spec held-out.json --json` returns aggregate scores, measured bytes and two Pareto frontiers. [Behavioral rate distortion](weightspace.md#behavioral-rate-distortion).
+
+`quantfit weightspace token-drift --donor source.safetensors --recipient restored.safetensors --spec tokens.json --json` reports paired divergence in nats. [Paired token drift](weightspace.md#paired-token-drift).

@@ -4,6 +4,7 @@ from ._tensors import WeightspaceError
 from .benchmark import benchmark_heads
 from .codec import decode, encode
 from .dictionary import fit_head_dictionary, translate_head
+from .drift import logit_drift, token_drift
 from .evaluate import evaluate
 from .head import compile_head, predict_head
 from .interference import interference
@@ -32,9 +33,11 @@ __all__ = [
     "fit_shallow_encoder",
     "import_lora",
     "interference",
+    "logit_drift",
     "merge_ties",
     "predict_head",
     "predict_shallow",
     "shallow_features",
+    "token_drift",
     "translate_head",
 ]
