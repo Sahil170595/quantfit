@@ -23,21 +23,22 @@ classifiers = [
 ]
 dependencies = [
   "torch>=2.4",
-  # >=4.56: the from_pretrained dtype= kwarg (torch_dtype was deprecated there).
-  "transformers>=4.56",
-  "huggingface_hub>=0.25",
+  # GHSA-p9cj-vqc4-6qf6 is patched in 5.25.0.
+  "transformers>=5.25.0",
+  "huggingface_hub>=2.4.0",
   # GHSA-jcqr-c9r9-vgjh lists 4.3.0 as the first patched version.
   "filelock>=4.3.0,<5",
   # Torch's runtime floor otherwise still admits the affected setuptools 84.0.
   "setuptools>=84.1.0,<85",
   "httpx>=0.28.1,<0.29",
-  # The Pillow-cap hotfix in llmcompressor 0.14.0.1 removed its ceilings on these.
-  # Preserve the previously admitted versions until newer releases are qualified.
-  "datasets==5.0.1",
+  # Hub 2.x exposes transport failures from this distinct client.
+  "httpx2>=2,<3",
+  # Datasets 5.1 admits the Hub 2.x API required by Transformers 5.25.
+  "datasets==5.1.0",
   "accelerate>=1.0,<=1.15.0",
   # Upper-bounded: llm-compressor's modifier/oneshot API churns across minors; the
   # cap moves only after a validated run on the new minor (ROADMAP standing rule).
-  "llmcompressor>=0.5,<0.15",
+  "llmcompressor>=0.16,<0.17",
   "psutil>=5.9",
 ]
 

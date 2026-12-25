@@ -36,6 +36,7 @@ def _provider_type():
 
 def _snapshot(repo: str, revision: str, token: str | None) -> Path:
     from httpx import HTTPError
+    from httpx2 import HTTPError as HubTransportError
     from huggingface_hub import HfApi, snapshot_download
     from huggingface_hub.errors import HfHubHTTPError, HFValidationError
 
@@ -43,7 +44,7 @@ def _snapshot(repo: str, revision: str, token: str | None) -> Path:
         resolved = HfApi(token=token).model_info(repo, revision=revision).sha
         _require(resolved == revision, "Hub did not resolve the requested immutable revision")
         path = Path(snapshot_download(repo, revision=resolved, token=token, allow_patterns=_FILES))
-    except (HfHubHTTPError, HFValidationError, HTTPError) as exc:
+    except (HfHubHTTPError, HFValidationError, HTTPError, HubTransportError) as exc:
         raise InspectTaskError(f"cannot resolve immutable HF arm {repo}@{revision}: {exc}") from exc
     # The cache snapshot name, not a config field that is absent for local loads,
     # identifies the resolver receipt. Observed loader paths are checked separately.

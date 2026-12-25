@@ -245,9 +245,13 @@ def test_snapshot_receipt_rejects_non_snapshot_directory(monkeypatch, factory):
         _REAL_SNAPSHOT("example/base", SHA, None)
 
 
-def test_known_hub_http_failure_is_operational(monkeypatch):
-    import httpx
+@pytest.mark.parametrize("transport", ["httpx", "httpx2"])
+def test_known_hub_http_failure_is_operational(monkeypatch, transport):
+    import importlib
+
     import huggingface_hub
+
+    httpx = importlib.import_module(transport)
 
     def failure(*a, **k):
         raise httpx.ConnectError("synthetic offline boundary")

@@ -301,7 +301,7 @@ The **0.51.0 release** adds [pinned alternative probe corpora](docs/probe-corpus
 quantfit verify-safety --baseline org/base --quant ./out --probe-dataset org/probes --probe-revision 1111111111111111111111111111111111111111 --probe-split validation --report drift.json --json
 ```
 
-This is an operator-supplied measurement request, not a corpus/model run recorded here. The pinned Hub path requires `datasets==5.0.1`; selected UTF8 limits are 64KiB/prompt and 8MiB/whole population, 1..4096 probes. A valid one-axis population remains unmeasurable on its missing axis; zero means the detector did not fire, never safety.
+This is an operator-supplied measurement request, not a corpus/model run recorded here. The pinned Hub path requires `datasets==5.1.0`; selected UTF8 limits are 64KiB/prompt and 8MiB/whole population, 1..4096 probes. A valid one-axis population remains unmeasurable on its missing axis; zero means the detector did not fire, never safety.
 
 ## What it has found
 

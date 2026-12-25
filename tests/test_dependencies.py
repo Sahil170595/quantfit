@@ -237,16 +237,11 @@ _EXEMPTIONS: dict[str, _Exemption] = {
     "transformers": _Exemption(
         kind="PARENT_BOUNDED",
         reason=(
-            "llmcompressor is a hard dependency and is capped (<0.15), and it constrains transformers tightly "
+            "llmcompressor is a hard dependency and is capped (<0.17), and it constrains transformers tightly "
             "at BOTH ends from its own metadata. An independent quantfit cap would not add safety; it would "
             "risk being unsatisfiable against llmcompressor's own upper pin, which is the harder failure to "
             "diagnose. quantfit's transformers surface is the Auto* from_pretrained classes plus __version__. "
-            "The churn that has bitten this project (torch_dtype -> dtype at 4.56) is recorded as the FLOOR in "
-            "pyproject — but that floor is INERT wherever this exemption's own argument applies: llmcompressor "
-            "requires transformers>=5.15.0, so on any default install the parent's floor is the binding one and "
-            "quantfit's >=4.56 can never be reached. It binds only on the two --no-deps paths where llmcompressor "
-            "is absent (ci.yml's unit job, canary.yml's determinism job, which restates it by hand). Stated here "
-            "rather than implied, and pinned by test_floors_that_cannot_bind_are_recorded_not_discovered."
+            "Quantfit requires >=5.25.0 for GHSA-p9cj-vqc4-6qf6, above the compressor floor of 5.24.0."
         ),
         chain=("llmcompressor",),
     ),
@@ -254,7 +249,7 @@ _EXEMPTIONS: dict[str, _Exemption] = {
         kind="PARENT_BOUNDED",
         reason=(
             "Bounded two links down, not one: pyproject caps llmcompressor, llmcompressor caps transformers, "
-            "and transformers caps huggingface-hub (<2.0). llmcompressor itself declares NO constraint on "
+            "and transformers caps huggingface-hub (<3.0). llmcompressor itself declares NO constraint on "
             "huggingface_hub — the first draft of this entry claimed it did, and the premise test caught it. "
             "quantfit uses only the long-stable hub surface: HfApi().model_info, snapshot_download, "
             "hf_hub_download and the HF_HUB_CACHE constant. A third independent cap in this project would be "
@@ -336,7 +331,7 @@ def _unbounded_and_unexempt(pairs: list[tuple[str, _Requirement]]) -> list[str]:
 
 @pytest.mark.parametrize(
     ("name", "qualified", "unqualified"),
-    [("datasets", "5.0.1", "5.0.2"), ("accelerate", "1.15.0", "1.15.1")],
+    [("datasets", "5.1.0", "5.1.1"), ("accelerate", "1.15.0", "1.15.1")],
 )
 def test_compressor_hotfix_retains_qualified_dependency_ceilings(name, qualified, unqualified):
     """The Pillow-cap hotfix must not admit unqualified datasets/accelerate patches."""
@@ -524,9 +519,7 @@ def test_parent_bounded_premises_hold_against_installed_metadata():
 # the entry disappear from the computed set, which fails this test and forces the line below
 # to be deleted on purpose. That is the intended way out.
 _INERT_FLOORS: dict[str, str] = {
-    "torch": ">=2.4",  # llmcompressor requires torch>=2.10.0
-    "transformers": ">=4.56",  # llmcompressor requires transformers>=5.15.0
-    "huggingface-hub": ">=0.25",  # transformers requires huggingface-hub>=1.5.0
+    "torch": ">=2.4",  # llmcompressor requires torch>=2.12.0
 }
 
 
@@ -594,8 +587,6 @@ def test_floors_that_cannot_bind_are_recorded_not_discovered():
 # major observed when this was recorded)`. A NEW name here, or a FURTHER major crossed by a
 # name already here, fails the test and has to be argued.
 _MAJOR_CROSSED: dict[str, tuple[str, int]] = {
-    "transformers": (">=4.56", 5),  # hard dep; floor never moved, no validated run on 5.x recorded
-    "huggingface-hub": (">=0.25", 1),  # hard dep; 0.x -> 1.x, the largest relative jump in the set
     "psutil": (">=5.9", 7),  # LEAF_SINGLE_CALL: two majors, but the single call site is premise-tested
     "pytest": (">=8.0", 9),  # DEV_HARNESS: the 8 -> 9 bump IS recorded, in the exemption reason itself
 }
@@ -612,7 +603,7 @@ def test_a_major_boundary_crossed_under_an_exemption_is_recorded():
     CI's unit job is NOT that case, and this docstring said it was until 2026-09-25: the job
     installs quantfit `--no-deps` but installs huggingface_hub, psutil and pytest directly,
     so this test runs there -- against packages installed WITHOUT the parents that bound
-    them. That is how huggingface_hub 2.0.0 reached it while every real install stays <2.0
+    them. That is how huggingface_hub 2.0.0 reached it while that runtime required <2.0
     through transformers. `tools/ci_constraints.py:INHERITED_CAPS` is the fix; it makes the
     unit job resolve what a real install resolves.
 
