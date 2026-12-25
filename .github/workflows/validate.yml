@@ -184,6 +184,7 @@ jobs:
           python -I tools/ci_weightspace_shards.py
           python -I tools/ci_weightspace_dictionary.py
           python -I tools/ci_weightspace_shallow.py
+          python -I tools/ci_weightspace_interference.py
 
   consumer-action:
     needs: distribution

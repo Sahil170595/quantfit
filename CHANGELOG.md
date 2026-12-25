@@ -13,6 +13,11 @@
 > patch release would misstate the surface change. `docs/validation-matrix.md` §1 is the
 > live answer to "is 0.10 met", and it still says NOT MET.
 
+## 0.86.0 — 2026-12-25
+
+- Compare task vectors before merging and locate donor pairs with negative alignment by tensor.
+- Check the [installed-wheel measurements](validation/2026-12-25-weightspace-interference/functional.json).
+
 ## 0.85.0 — 2026-12-12
 
 - Decode complete shallow classifiers from invariant donor moments.

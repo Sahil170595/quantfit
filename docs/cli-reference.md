@@ -1,6 +1,6 @@
 # CLI reference — every command, every flag
 
-Quantfit 0.77.0 adds `weightspace encode --codec task-vector-v1` and `weightspace decode --scale NUMBER`. [Arithmetic task vectors](weightspace.md#arithmetic-task-vectors)
+Quantfit 0.77.0 adds `weightspace encode --codec task-vector-v1` and `quantfit weightspace decode --base base.safetensors --artifact delta/manifest.json --scale 0.5 --out scaled.safetensors`. [Arithmetic task vectors](weightspace.md#arithmetic-task-vectors)
 
 See [weight-space checkpoint operations](weightspace.md) in Quantfit 0.76.0, including `weightspace encode` and `weightspace decode`.
 
@@ -35,10 +35,10 @@ Quantfit 0.61.0 adds the all-or-none `screen-summary --control-report PATH --con
 [supplied-control annotation](saved-screen-control-evidence.md) alongside native screen results.
 
 Quantfit 0.57.0 adds reference-action selected-axis forwarding through the native
-CLI `--axis-threshold AXIS=PP` policy. Installation commands below use 0.85.0.
+CLI `--axis-threshold AXIS=PP` policy. Installation commands below use 0.86.0.
 See the [reference action](ci-integration.md#selected-axis-reference-action).
 
-This reference documents quantfit 0.85.0, including pinned alternative probe corpora,
+This reference documents quantfit 0.86.0, including pinned alternative probe corpora,
 private offline adjudication review,
 descriptive two-judge diagnostics,
 capture-backed receiving, whole-target saved adjudication screens and annotation chunks,
@@ -1309,3 +1309,5 @@ Run `quantfit weightspace encode-shards --base-index base/model.safetensors.inde
 `quantfit weightspace fit-head-dictionary --spec pairs.json --out dictionary.json --json` fits prior paired heads. `quantfit weightspace translate-head --dictionary dictionary.json --spec target.json --out recipient --json` applies the fitted dictionary to a held-out donor. [Input fields and split contract](weightspace.md#held-out-head-translation).
 
 `quantfit weightspace fit-shallow --spec archive.json --out encoder.json --json` learns the complete binary ReLU decoder. `quantfit weightspace decode-shallow --encoder encoder.json --donor donor.safetensors --family radial --out recipient.safetensors --json` emits a standalone checkpoint. `quantfit weightspace predict-shallow --checkpoint recipient.safetensors --spec inputs.json --json` scores a JSON `inputs` array. [Checkpoint layout and symmetry rules](weightspace.md#shallow-relu-decoder).
+
+`quantfit weightspace interference --base base.safetensors --spec tasks.json --rank 1 --json` reports pairwise task alignment. [Task interference](weightspace.md#task-interference).
