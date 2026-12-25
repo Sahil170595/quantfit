@@ -18,27 +18,32 @@ def parameters(bits, group_size):
     return {"bits": bits, "group_size": group_size}
 
 
+def quantize(diff, bits, group_size):
+    bound = (1 << (bits - 1)) - 1
+    codes = np.empty(diff.size, dtype="i1")
+    scales = np.empty((diff.size + group_size - 1) // group_size, dtype="<f8")
+    for group, start in enumerate(range(0, diff.size, group_size)):
+        segment = diff[start : start + group_size]
+        peak = float(np.max(np.abs(segment)))
+        step = peak / bound
+        require(peak == 0 or step > 0, "group scale underflows float64")
+        scales[group] = step
+        codes[start : start + len(segment)] = np.rint(np.clip(segment / step, -bound, bound)) if step else 0
+    if bits == 4:
+        unsigned = codes.astype("u1") & 15
+        packed = unsigned[::2].copy()
+        packed[: len(unsigned) // 2] |= unsigned[1::2] << 4
+    else:
+        packed = codes.view("u1")
+    return codes, packed, scales
+
+
 def pack(original, wanted, changes, metadata, bits, group_size):
     payload, rebuilt = {}, dict(original)
     worst = 0.0
-    bound = (1 << (bits - 1)) - 1
     for idx, name in enumerate(sorted(changes)):
         diff = _vectors.values(changes[name]).ravel()
-        codes = np.empty(diff.size, dtype="i1")
-        scales = np.empty((diff.size + group_size - 1) // group_size, dtype="<f8")
-        for group, start in enumerate(range(0, diff.size, group_size)):
-            segment = diff[start : start + group_size]
-            peak = float(np.max(np.abs(segment)))
-            step = peak / bound
-            require(peak == 0 or step > 0, "group scale underflows float64")
-            scales[group] = step
-            codes[start : start + len(segment)] = np.rint(np.clip(segment / step, -bound, bound)) if step else 0
-        if bits == 4:
-            unsigned = codes.astype("u1") & 15
-            packed = unsigned[::2].copy()
-            packed[: len(unsigned) // 2] |= unsigned[1::2] << 4
-        else:
-            packed = codes.view("u1")
+        codes, packed, scales = quantize(diff, bits, group_size)
         payload[f"codes.{idx}"] = Tensor("U8", (len(packed),), packed.tobytes())
         payload[f"scales.{idx}"] = Tensor("F64", (len(scales),), scales.tobytes())
         dense = _expand(codes, scales, group_size, changes[name].shape)

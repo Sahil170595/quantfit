@@ -26,6 +26,18 @@ def add_parser(commands):
     ties.add_argument("--keep", type=float, default=0.2, help="Fraction retained per donor before voting.")
     ties.add_argument("--scale", type=float, default=1.0)
     ties.add_argument("--out", required=True, help="New standalone SafeTensors checkpoint.")
+    res = sub.add_parser("encode-residual", help="Share a quantized task vector between local donor updates.")
+    for flag in ("--base", "--spec", "--out"):
+        res.add_argument(flag, required=True)
+    res.add_argument("--bits", type=int, choices=[4, 8], default=4)
+    res.add_argument("--group-size", type=int, default=64)
+    res.add_argument(
+        "--shared-bits", type=int, choices=[0, 4, 8], default=8, help="Choose 0 for a direct grouped control."
+    )
+    res.add_argument("--shared-group-size", type=int, default=64)
+    restore = sub.add_parser("decode-residual", help="Verify and recover one donor from a shared bundle.")
+    for flag in ("--base", "--artifact", "--donor", "--out"):
+        restore.add_argument(flag, required=True)
     comp = sub.add_parser("compile-head", help="Fit and export a standalone smaller classifier.")
     comp.add_argument("--spec", required=True, help="Local JSON compiler input.")
     comp.add_argument("--out", required=True, help="New recipient bundle directory.")
@@ -77,9 +89,11 @@ def run(args, emit):
         benchmark_heads,
         compile_head,
         decode,
+        decode_residual,
         decode_shallow,
         decode_shards,
         encode,
+        encode_residual,
         encode_shards,
         export_lora,
         fit_head_dictionary,
@@ -103,6 +117,20 @@ def run(args, emit):
             group_size=args.group_size,
             rank=args.rank,
         )
+    elif args.weight_cmd == "encode-residual":
+        spec = load_spec(args.spec)
+        require(spec.keys() == {"donors"}, "expected donors mapping")
+        result = encode_residual(
+            args.base,
+            spec["donors"],
+            args.out,
+            bits=args.bits,
+            group_size=args.group_size,
+            shared_bits=args.shared_bits or None,
+            shared_group_size=args.shared_group_size,
+        )
+    elif args.weight_cmd == "decode-residual":
+        result = decode_residual(args.base, args.artifact, args.out, donor=args.donor)
     elif args.weight_cmd == "merge-ties":
         spec = load_spec(args.spec)
         require({"donors"} <= spec.keys() <= {"donors", "weights"}, "expected donors and optional weights")
