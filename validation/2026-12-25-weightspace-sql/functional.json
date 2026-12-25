@@ -1,0 +1,104 @@
+{
+  "version": "0.92.0",
+  "measured": {
+    "schema": "sql-execution/v1",
+    "fixture_sha256": "fcfc747677630a8b8cf84f9f4b127959035cb7603cdd5f71d6c23a86f077ef53",
+    "sqlite_version": "3.50.4",
+    "row_limit": 2,
+    "step_limit": 10000,
+    "arms": {
+      "donor": {
+        "cases": 3,
+        "correct": 3,
+        "accuracy": 1.0,
+        "invalid": 0,
+        "over_budget": 0
+      },
+      "recipient": {
+        "cases": 3,
+        "correct": 2,
+        "accuracy": 0.6666666666666666,
+        "invalid": 0,
+        "over_budget": 0
+      },
+      "control": {
+        "cases": 3,
+        "correct": 0,
+        "accuracy": 0.0,
+        "invalid": 1,
+        "over_budget": 2
+      }
+    },
+    "paired": {
+      "recipient": {
+        "lost": 1,
+        "gained": 0
+      },
+      "control": {
+        "lost": 3,
+        "gained": 0
+      }
+    },
+    "token_drift": {
+      "recipient": {
+        "count": 9,
+        "mean_kl_nats": 0.22580391722985935,
+        "alignment_sha256": "a88bcc1c9a629721318fe13083ba2cc9d9055d2fa0abdc0bf194e5405aa4bb6f",
+        "vocab_sha256": "2be3efa4a2a184f4fe51d614c5447081fd1d36014a22ec3b2c3c905aae6ba9db"
+      },
+      "control": {
+        "count": 9,
+        "mean_kl_nats": 0.677411751689578,
+        "alignment_sha256": "a88bcc1c9a629721318fe13083ba2cc9d9055d2fa0abdc0bf194e5405aa4bb6f",
+        "vocab_sha256": "2be3efa4a2a184f4fe51d614c5447081fd1d36014a22ec3b2c3c905aae6ba9db"
+      }
+    },
+    "max_tokens": 3,
+    "eos_id": 7,
+    "identities": {
+      "donor": "2a1587b321911e4be1a8b93707a89c9b2558b5de7d817fbdabf6e89b661b54a1",
+      "recipient": "ae932038b3582e2b00b1bb53b065cff82c47e3d876065132c7803565e6d1a03b",
+      "control": "40bd6fa6e84f1287c4ae16a34dc96844b08232d26555f483ef95a0e23122661e"
+    }
+  },
+  "equivalence_control": {
+    "schema": "sql-execution/v1",
+    "fixture_sha256": "4543b57014e034485872a8cdaf52dabf6dd3835c9d1f4d7af44c9d413e05a620",
+    "sqlite_version": "3.50.4",
+    "row_limit": 64,
+    "step_limit": 10000,
+    "arms": {
+      "donor": {
+        "cases": 1,
+        "correct": 1,
+        "accuracy": 1.0,
+        "invalid": 0,
+        "over_budget": 0
+      },
+      "recipient": {
+        "cases": 1,
+        "correct": 1,
+        "accuracy": 1.0,
+        "invalid": 0,
+        "over_budget": 0
+      },
+      "control": {
+        "cases": 1,
+        "correct": 1,
+        "accuracy": 1.0,
+        "invalid": 0,
+        "over_budget": 0
+      }
+    },
+    "paired": {
+      "recipient": {
+        "lost": 0,
+        "gained": 0
+      },
+      "control": {
+        "lost": 0,
+        "gained": 0
+      }
+    }
+  }
+}
