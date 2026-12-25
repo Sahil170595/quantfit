@@ -4,6 +4,7 @@ from ._tensors import WeightspaceError
 from .benchmark import benchmark_heads
 from .codec import decode, encode
 from .dictionary import fit_head_dictionary, translate_head
+from .evaluate import evaluate
 from .head import compile_head, predict_head
 from .interference import interference
 from .lora import export_lora, import_lora
@@ -25,6 +26,7 @@ __all__ = [
     "encode_mixed_rank",
     "encode_residual",
     "encode_shards",
+    "evaluate",
     "export_lora",
     "fit_head_dictionary",
     "fit_shallow_encoder",

@@ -41,6 +41,8 @@ Exits 4 and 5 are not passes.
 
 ## Release and source scope
 
+**Quantfit 0.90.0.** Sweep checkpoint codecs with `quantfit weightspace evaluate` and compare cold storage with the cost of reusing a base. [Details](docs/weightspace.md#behavioral-rate-distortion).
+
 **Quantfit 0.89.0.** Choose a different rank for each matrix while charging the base, factors, dense updates and metadata. [Details](docs/weightspace.md#mixed-rank-budgets).
 
 **Quantfit 0.88.0.** Compress related task vectors together and measure the complete bundle cost, including shared codes, scales, padding and headers. [Details](docs/weightspace.md#shared-residual-quantization).
@@ -154,7 +156,7 @@ It does not establish authenticated curation, sensitivity or scientific GO.
 
 This README also covers the [retained-label workflow](docs/retained-labels.md), descriptive [calibration strata](docs/calibration-strata.md), [paired-label diagnostics](docs/calibration-paired.md), explicit [local label review](docs/label-review.md) and [conditional resolution requirements](docs/screen-resolution.md#explicit-requirement-0410).
 
-Install with `pip install "quantfit[inspect,gguf]==0.89.0"`.
+Install with `pip install "quantfit[inspect,gguf]==0.90.0"`.
 
 The observation runs the pinned judge over the original held completions.
 Use its receipt's raw SHA-256 for the offline comparison against one complete
