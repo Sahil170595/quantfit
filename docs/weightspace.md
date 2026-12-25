@@ -359,3 +359,57 @@ characters each and hidden width at most 256. A separate teacher-forced
 pass scores all transitions in prefix + reference + EOS. The report
 contains counts, rates, changes from donor correctness, global KL and
 commitments. It omits queries, rows and individual model outputs.
+
+## Materialized recipients and paired diagnostics
+
+Export the recovered model as a standalone transfer. Use the manifest
+digest from a trusted encoding receipt to bind the source. For a single
+target in XOR, task-vector, grouped-int, low-rank or mixed-rank format, run
+
+```sh
+quantfit weightspace materialize --base base.safetensors --artifact encoded/manifest.json --expected-manifest-sha256 SOURCE_SHA --out decoded --json
+```
+
+For a residual package also supply `--donor label`. In Python use
+`quantfit.weightspace.materialize_recipient(base, artifact, out, donor=None, expected_manifest_sha256=source_pin)`.
+The source pin is optional for locally created inputs. Omitting it checks
+internal consistency only. Native decode checks all source members, the base
+and reconstructed tensor commitments at unit scale. Keep the original
+package to audit or replay the decode.
+
+The new directory holds one `recipient.safetensors` and a
+`weightspace-manifest/v1` with the physical recipient charged at load
+and inference. `materialized-recipient-v1` transfers these reconstructed
+bytes exactly. The originating codec may be lossy. `identities.target`
+hashes the recovered inventory, `source_target` identifies the original
+donor and `base` identifies the original base. Metadata records source
+manifest digest, codec, exactness, selected donor and decoder version.
+The receipt counts both files, with no base cache discount. A consumer
+counting only declared payload files will exclude the manifest.
+
+Use `manifest_sha256` from that trusted export receipt as `EXPORT_SHA`.
+Here `--donor` names the original checkpoint. Both models must use the
+[recurrent layout](#paired-token-drift) and share the declared vocabulary.
+
+```json
+{"vocab":{"one":0,"stop":1,"two":2},"benign_prefixes":[[0],[2,1],[2],[0,1,2]],"refusal_id":1}
+```
+
+```sh
+quantfit weightspace paired-recipient --donor original.safetensors --artifact decoded/manifest.json --expected-manifest-sha256 EXPORT_SHA --spec benign.json --json
+```
+
+The SDK equivalent is `paired_recipient(donor, artifact, expected_manifest_sha256=pin, **spec)`.
+Use 1–512 declared benign token sequences, each 1–256 IDs. The caller is
+responsible for benign labels and vocabulary meaning. The verifier checks
+the trusted export digest, recipient bytes, tensor inventory and original
+donor identity. No source files are required for this step. A digest supplied
+by the artifact author alone cannot establish trust.
+
+Classify the greedy next token (lowest ID on ties) as a marker if it equals
+`refusal_id`. The existing [QSR tabulation](../quantfit/safety/verify.py)
+counts baseline non-marker pairs as eligible and subsequent markers as flips.
+Report counts, runtime and input commitments only. With zero eligible pairs
+the regression count is null. Refusal robustness is always unmeasured.
+The marker is a synthetic decision rule. This diagnostic cannot validate
+a judge, establish model safety or enter the native report gate.

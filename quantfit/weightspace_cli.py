@@ -16,6 +16,14 @@ def add_parser(commands):
     enc.add_argument("--bits", type=int, choices=[4, 8], help="Signed group code width (default 4).")
     enc.add_argument("--group-size", type=int, help="Elements per quantization group (default 64).")
     enc.add_argument("--rank", type=int, help="Maximum retained matrix rank for low-rank-v1.")
+    material = sub.add_parser("materialize", help="Export a verified standalone recipient checkpoint.")
+    for flag in ("--base", "--artifact", "--out"):
+        material.add_argument(flag, required=True)
+    material.add_argument("--donor", help="Required donor label for residual packages.")
+    material.add_argument("--expected-manifest-sha256", help="Trusted digest of the source manifest.")
+    paired = sub.add_parser("paired-recipient", help="Measure paired refusal-marker drift on benign prefixes.")
+    for flag in ("--donor", "--artifact", "--spec", "--expected-manifest-sha256"):
+        paired.add_argument(flag, required=True)
     score = sub.add_parser("score-sql", help="Compare exact bounded SQL outputs on synthetic local items.")
     score.add_argument("--spec", required=True)
     sql = sub.add_parser("sql-drift", help="Run three local causal checkpoints on synthetic SQL tasks.")
@@ -120,7 +128,9 @@ def run(args, emit):
         fit_shallow_encoder,
         import_lora,
         interference,
+        materialize_recipient,
         merge_ties,
+        paired_recipient,
         predict_head,
         predict_shallow,
         score_sql,
@@ -139,6 +149,23 @@ def run(args, emit):
             bits=args.bits,
             group_size=args.group_size,
             rank=args.rank,
+        )
+    elif args.weight_cmd == "materialize":
+        result = materialize_recipient(
+            args.base, args.artifact, args.out, donor=args.donor, expected_manifest_sha256=args.expected_manifest_sha256
+        )
+    elif args.weight_cmd == "paired-recipient":
+        spec = load_spec(args.spec)
+        require(spec.keys() == {"vocab", "benign_prefixes", "refusal_id"}, "invalid benign slice spec")
+        result = paired_recipient(
+            args.donor, args.artifact, expected_manifest_sha256=args.expected_manifest_sha256, **spec
+        )
+        return emit(
+            args,
+            "weightspace/paired-recipient",
+            0,
+            result,
+            lambda: print(f"{result['overrefusal_at_risk']} eligible benign pairs, diagnostic only. Gate unavailable."),
         )
     elif args.weight_cmd in ("score-sql", "sql-drift"):
         spec = load_spec(args.spec)

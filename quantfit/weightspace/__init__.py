@@ -10,6 +10,7 @@ from .head import compile_head, predict_head
 from .interference import interference
 from .lora import export_lora, import_lora
 from .mixed import encode_mixed_rank
+from .recipient import materialize_recipient, paired_recipient
 from .residual import decode_residual, encode_residual
 from .shallow import decode_shallow, fit_shallow_encoder, predict_shallow, shallow_features
 from .shards import decode_shards, encode_shards
@@ -35,7 +36,9 @@ __all__ = [
     "import_lora",
     "interference",
     "logit_drift",
+    "materialize_recipient",
     "merge_ties",
+    "paired_recipient",
     "predict_head",
     "predict_shallow",
     "score_sql",

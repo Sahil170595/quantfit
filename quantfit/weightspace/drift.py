@@ -65,8 +65,11 @@ def _alignment(input_ids, attention_mask, donor_vocab, recipient_vocab):
 class _Recurrent:
     """Small local causal model. Masked tokens preserve the preceding hidden state."""
 
-    def __init__(self, source, vocab_size):
-        _, model = checkpoint(source, MAX_FILE_BYTES)
+    @classmethod
+    def load(cls, source, vocab_size):
+        return cls(checkpoint(source, MAX_FILE_BYTES)[1], vocab_size)
+
+    def __init__(self, model, vocab_size):
         require(model.keys() == {"embedding", "recurrent", "projection", "bias"}, "expected recurrent model tensors")
         shape = model["embedding"].shape
         require(len(shape) == 2 and shape[0] == vocab_size and shape[1] > 0, "invalid embedding layout")
@@ -159,7 +162,7 @@ def token_drift(donor, recipient, *, input_ids, attention_mask, donor_vocab, rec
     outputs = []
     identities = {}
     for label, source in (("donor", donor), ("recipient", recipient)):
-        model = source if callable(source) else _Recurrent(source, len(donor_vocab))
+        model = source if callable(source) else _Recurrent.load(source, len(donor_vocab))
         if isinstance(model, _Recurrent):
             identities[label] = model.identity
         # Snapshot the return before a second adapter can reuse its scratch buffer.

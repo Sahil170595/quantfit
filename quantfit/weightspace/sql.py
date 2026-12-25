@@ -215,7 +215,7 @@ def sql_drift(donor, recipient, control, *, rows, cases, vocab, eos_id, max_toke
         )
         references.append("".join(tokens[i] for i in case["reference"]))
         batch.append(case["prefix"] + case["reference"] + [eos_id])
-    models = {arm: _Recurrent(source, len(vocab)) for arm, source in zip(_ARMS, (donor, recipient, control))}
+    models = {arm: _Recurrent.load(source, len(vocab)) for arm, source in zip(_ARMS, (donor, recipient, control))}
     require(all(len(model.recurrent) <= 256 for model in models.values()), "hidden width exceeds task limit")
     outputs = {
         arm: [_generate(model, c["prefix"], tokens, eos_id, max_tokens) for c in cases] for arm, model in models.items()

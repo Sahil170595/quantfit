@@ -35,10 +35,10 @@ Quantfit 0.61.0 adds the all-or-none `screen-summary --control-report PATH --con
 [supplied-control annotation](saved-screen-control-evidence.md) alongside native screen results.
 
 Quantfit 0.57.0 adds reference-action selected-axis forwarding through the native
-CLI `--axis-threshold AXIS=PP` policy. Installation commands below use 0.92.0.
+CLI `--axis-threshold AXIS=PP` policy. Installation commands below use 0.93.0.
 See the [reference action](ci-integration.md#selected-axis-reference-action).
 
-This reference documents quantfit 0.92.0, including pinned alternative probe corpora,
+This reference documents quantfit 0.93.0, including pinned alternative probe corpora,
 private offline adjudication review,
 descriptive two-judge diagnostics,
 capture-backed receiving, whole-target saved adjudication screens and annotation chunks,
@@ -1323,3 +1323,5 @@ Run `quantfit weightspace encode-shards --base-index base/model.safetensors.inde
 `quantfit weightspace token-drift --donor source.safetensors --recipient restored.safetensors --spec tokens.json --json` reports paired divergence in nats. [Paired token drift](weightspace.md#paired-token-drift).
 
 `quantfit weightspace score-sql --spec answers.json --json` scores supplied statements. `quantfit weightspace sql-drift --donor a.safetensors --recipient b.safetensors --control c.safetensors --spec tasks.json --json` measures three live causal checkpoints. [Bounded SQL evaluation](weightspace.md#bounded-sql-evaluation).
+
+`quantfit weightspace materialize --base base.safetensors --artifact encoded/manifest.json --donor label --out decoded --expected-manifest-sha256 SOURCE_SHA --json` selects one residual donor. Omit `--donor` for a single target. `quantfit weightspace paired-recipient --donor original.safetensors --artifact decoded/manifest.json --expected-manifest-sha256 EXPORT_SHA --spec benign.json --json` measures a diagnostic. [Materialized recipients and paired diagnostics](weightspace.md#materialized-recipients-and-paired-diagnostics).
