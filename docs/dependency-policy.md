@@ -419,7 +419,7 @@ A fix, any additional finding, an ImageMath reference in the Python sources of
 quantfit, llmcompressor, Transformers or Datasets, or expiry invalidates the
 decision. See `tools/ci_dependency_audit.py` and `tests/test_ci_dependency_audit.py`.
 
-are excluded. Unknown lock schema, package source or version fails closed.
+An unknown lock schema, package source or version fails closed.
 The narrow Torch CPU-to-public advisory mapping stays explicit and retains
 original pair provenance. This is advisory coverage of the enumerated pairs,
 not a promise about future disclosures, transitive binary integrity or compromise.
