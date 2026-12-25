@@ -16,6 +16,10 @@ def add_parser(commands):
     enc.add_argument("--bits", type=int, choices=[4, 8], help="Signed group code width (default 4).")
     enc.add_argument("--group-size", type=int, help="Elements per quantization group (default 64).")
     enc.add_argument("--rank", type=int, help="Maximum retained matrix rank for low-rank-v1.")
+    pairs = sub.add_parser("interference", help="Compare task vectors before merging checkpoints.")
+    pairs.add_argument("--base", required=True)
+    pairs.add_argument("--spec", required=True, help="JSON object with a donors mapping of labels to local paths.")
+    pairs.add_argument("--rank", type=int, default=1)
     comp = sub.add_parser("compile-head", help="Fit and export a standalone smaller classifier.")
     comp.add_argument("--spec", required=True, help="Local JSON compiler input.")
     comp.add_argument("--out", required=True, help="New recipient bundle directory.")
@@ -75,6 +79,7 @@ def run(args, emit):
         fit_head_dictionary,
         fit_shallow_encoder,
         import_lora,
+        interference,
         predict_head,
         predict_shallow,
         translate_head,
@@ -90,6 +95,19 @@ def run(args, emit):
             bits=args.bits,
             group_size=args.group_size,
             rank=args.rank,
+        )
+    elif args.weight_cmd == "interference":
+        spec = load_spec(args.spec)
+        require(spec.keys() == {"donors"}, "expected donors mapping")
+        result = interference(args.base, spec["donors"], rank=args.rank)
+        return emit(
+            args,
+            "weightspace/interference",
+            0,
+            result,
+            lambda: print(
+                f"{len(result['rows'])} comparisons, {len(result['negative_alignment'])} negative alignments"
+            ),
         )
     elif args.weight_cmd == "encode-shards":
         result = encode_shards(args.base_index, args.target_index, args.out, buffer_bytes=args.buffer_bytes)

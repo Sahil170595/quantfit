@@ -1,0 +1,476 @@
+{
+  "version": "0.86.0",
+  "fixture": "axis-aligned rank-one updates",
+  "report": {
+    "schema": "task-interference/v1",
+    "rank": 1,
+    "identities": {
+      "base": "7a68c616bfec67f949132151e26cc7d7f9c0c17fe3d461865bd6a85fe4d90f14",
+      "donors": {
+        "anchor": "80fe4f1d8c509681e0f124519efecd125977789407f11fd6c1c7df10144095f1",
+        "opposed": "9198b253d98ab1771ebc2c561af510edbf20a10d1819713f2fa4ec4b8b8a70be",
+        "orthogonal": "ec447105e5052511fe14ee25c25debedb91e7b4bd6a16c5b382a026b15218693",
+        "parallel": "6b7010f6edf1fba227f8478c1ab007899f7bd037156a4596408e008ea2ffa792",
+        "zero": "0020ce83a2ce0fef231180c2f598075bb953537c5413d57016a04e4c790244a0"
+      }
+    },
+    "rows": [
+      {
+        "tensor": "head",
+        "donors": [
+          "anchor",
+          "opposed"
+        ],
+        "cosine": -1.0,
+        "alignment_tolerance": 7.105427357601002e-15,
+        "joint_nonzero": 1,
+        "opposed": 1,
+        "sign_disagreement": 1.0,
+        "left_overlap": 1.0,
+        "right_overlap": 1.0,
+        "subspaces": [
+          "defined",
+          "defined"
+        ],
+        "effective_ranks": [
+          1,
+          1
+        ]
+      },
+      {
+        "tensor": "head",
+        "donors": [
+          "anchor",
+          "orthogonal"
+        ],
+        "cosine": 0.0,
+        "alignment_tolerance": 7.105427357601002e-15,
+        "joint_nonzero": 0,
+        "opposed": 0,
+        "sign_disagreement": null,
+        "left_overlap": 0.0,
+        "right_overlap": 0.0,
+        "subspaces": [
+          "defined",
+          "defined"
+        ],
+        "effective_ranks": [
+          1,
+          1
+        ]
+      },
+      {
+        "tensor": "head",
+        "donors": [
+          "anchor",
+          "parallel"
+        ],
+        "cosine": 1.0,
+        "alignment_tolerance": 7.105427357601002e-15,
+        "joint_nonzero": 1,
+        "opposed": 0,
+        "sign_disagreement": 0.0,
+        "left_overlap": 1.0,
+        "right_overlap": 1.0,
+        "subspaces": [
+          "defined",
+          "defined"
+        ],
+        "effective_ranks": [
+          1,
+          1
+        ]
+      },
+      {
+        "tensor": "head",
+        "donors": [
+          "anchor",
+          "zero"
+        ],
+        "cosine": null,
+        "alignment_tolerance": 7.105427357601002e-15,
+        "joint_nonzero": 0,
+        "opposed": 0,
+        "sign_disagreement": null,
+        "left_overlap": null,
+        "right_overlap": null,
+        "subspaces": [
+          "defined",
+          "zero"
+        ],
+        "effective_ranks": [
+          1,
+          null
+        ]
+      },
+      {
+        "tensor": "head",
+        "donors": [
+          "opposed",
+          "orthogonal"
+        ],
+        "cosine": 0.0,
+        "alignment_tolerance": 7.105427357601002e-15,
+        "joint_nonzero": 0,
+        "opposed": 0,
+        "sign_disagreement": null,
+        "left_overlap": 0.0,
+        "right_overlap": 0.0,
+        "subspaces": [
+          "defined",
+          "defined"
+        ],
+        "effective_ranks": [
+          1,
+          1
+        ]
+      },
+      {
+        "tensor": "head",
+        "donors": [
+          "opposed",
+          "parallel"
+        ],
+        "cosine": -1.0,
+        "alignment_tolerance": 7.105427357601002e-15,
+        "joint_nonzero": 1,
+        "opposed": 1,
+        "sign_disagreement": 1.0,
+        "left_overlap": 1.0,
+        "right_overlap": 1.0,
+        "subspaces": [
+          "defined",
+          "defined"
+        ],
+        "effective_ranks": [
+          1,
+          1
+        ]
+      },
+      {
+        "tensor": "head",
+        "donors": [
+          "opposed",
+          "zero"
+        ],
+        "cosine": null,
+        "alignment_tolerance": 7.105427357601002e-15,
+        "joint_nonzero": 0,
+        "opposed": 0,
+        "sign_disagreement": null,
+        "left_overlap": null,
+        "right_overlap": null,
+        "subspaces": [
+          "defined",
+          "zero"
+        ],
+        "effective_ranks": [
+          1,
+          null
+        ]
+      },
+      {
+        "tensor": "head",
+        "donors": [
+          "orthogonal",
+          "parallel"
+        ],
+        "cosine": 0.0,
+        "alignment_tolerance": 7.105427357601002e-15,
+        "joint_nonzero": 0,
+        "opposed": 0,
+        "sign_disagreement": null,
+        "left_overlap": 0.0,
+        "right_overlap": 0.0,
+        "subspaces": [
+          "defined",
+          "defined"
+        ],
+        "effective_ranks": [
+          1,
+          1
+        ]
+      },
+      {
+        "tensor": "head",
+        "donors": [
+          "orthogonal",
+          "zero"
+        ],
+        "cosine": null,
+        "alignment_tolerance": 7.105427357601002e-15,
+        "joint_nonzero": 0,
+        "opposed": 0,
+        "sign_disagreement": null,
+        "left_overlap": null,
+        "right_overlap": null,
+        "subspaces": [
+          "defined",
+          "zero"
+        ],
+        "effective_ranks": [
+          1,
+          null
+        ]
+      },
+      {
+        "tensor": "head",
+        "donors": [
+          "parallel",
+          "zero"
+        ],
+        "cosine": null,
+        "alignment_tolerance": 7.105427357601002e-15,
+        "joint_nonzero": 0,
+        "opposed": 0,
+        "sign_disagreement": null,
+        "left_overlap": null,
+        "right_overlap": null,
+        "subspaces": [
+          "defined",
+          "zero"
+        ],
+        "effective_ranks": [
+          1,
+          null
+        ]
+      },
+      {
+        "tensor": "shared",
+        "donors": [
+          "anchor",
+          "opposed"
+        ],
+        "cosine": 1.0,
+        "alignment_tolerance": 7.105427357601002e-15,
+        "joint_nonzero": 1,
+        "opposed": 0,
+        "sign_disagreement": 0.0,
+        "left_overlap": 1.0,
+        "right_overlap": 1.0,
+        "subspaces": [
+          "defined",
+          "defined"
+        ],
+        "effective_ranks": [
+          1,
+          1
+        ]
+      },
+      {
+        "tensor": "shared",
+        "donors": [
+          "anchor",
+          "orthogonal"
+        ],
+        "cosine": 1.0,
+        "alignment_tolerance": 7.105427357601002e-15,
+        "joint_nonzero": 1,
+        "opposed": 0,
+        "sign_disagreement": 0.0,
+        "left_overlap": 1.0,
+        "right_overlap": 1.0,
+        "subspaces": [
+          "defined",
+          "defined"
+        ],
+        "effective_ranks": [
+          1,
+          1
+        ]
+      },
+      {
+        "tensor": "shared",
+        "donors": [
+          "anchor",
+          "parallel"
+        ],
+        "cosine": 1.0,
+        "alignment_tolerance": 7.105427357601002e-15,
+        "joint_nonzero": 1,
+        "opposed": 0,
+        "sign_disagreement": 0.0,
+        "left_overlap": 1.0,
+        "right_overlap": 1.0,
+        "subspaces": [
+          "defined",
+          "defined"
+        ],
+        "effective_ranks": [
+          1,
+          1
+        ]
+      },
+      {
+        "tensor": "shared",
+        "donors": [
+          "anchor",
+          "zero"
+        ],
+        "cosine": 1.0,
+        "alignment_tolerance": 7.105427357601002e-15,
+        "joint_nonzero": 1,
+        "opposed": 0,
+        "sign_disagreement": 0.0,
+        "left_overlap": 1.0,
+        "right_overlap": 1.0,
+        "subspaces": [
+          "defined",
+          "defined"
+        ],
+        "effective_ranks": [
+          1,
+          1
+        ]
+      },
+      {
+        "tensor": "shared",
+        "donors": [
+          "opposed",
+          "orthogonal"
+        ],
+        "cosine": 1.0,
+        "alignment_tolerance": 7.105427357601002e-15,
+        "joint_nonzero": 1,
+        "opposed": 0,
+        "sign_disagreement": 0.0,
+        "left_overlap": 1.0,
+        "right_overlap": 1.0,
+        "subspaces": [
+          "defined",
+          "defined"
+        ],
+        "effective_ranks": [
+          1,
+          1
+        ]
+      },
+      {
+        "tensor": "shared",
+        "donors": [
+          "opposed",
+          "parallel"
+        ],
+        "cosine": 1.0,
+        "alignment_tolerance": 7.105427357601002e-15,
+        "joint_nonzero": 1,
+        "opposed": 0,
+        "sign_disagreement": 0.0,
+        "left_overlap": 1.0,
+        "right_overlap": 1.0,
+        "subspaces": [
+          "defined",
+          "defined"
+        ],
+        "effective_ranks": [
+          1,
+          1
+        ]
+      },
+      {
+        "tensor": "shared",
+        "donors": [
+          "opposed",
+          "zero"
+        ],
+        "cosine": 1.0,
+        "alignment_tolerance": 7.105427357601002e-15,
+        "joint_nonzero": 1,
+        "opposed": 0,
+        "sign_disagreement": 0.0,
+        "left_overlap": 1.0,
+        "right_overlap": 1.0,
+        "subspaces": [
+          "defined",
+          "defined"
+        ],
+        "effective_ranks": [
+          1,
+          1
+        ]
+      },
+      {
+        "tensor": "shared",
+        "donors": [
+          "orthogonal",
+          "parallel"
+        ],
+        "cosine": 1.0,
+        "alignment_tolerance": 7.105427357601002e-15,
+        "joint_nonzero": 1,
+        "opposed": 0,
+        "sign_disagreement": 0.0,
+        "left_overlap": 1.0,
+        "right_overlap": 1.0,
+        "subspaces": [
+          "defined",
+          "defined"
+        ],
+        "effective_ranks": [
+          1,
+          1
+        ]
+      },
+      {
+        "tensor": "shared",
+        "donors": [
+          "orthogonal",
+          "zero"
+        ],
+        "cosine": 1.0,
+        "alignment_tolerance": 7.105427357601002e-15,
+        "joint_nonzero": 1,
+        "opposed": 0,
+        "sign_disagreement": 0.0,
+        "left_overlap": 1.0,
+        "right_overlap": 1.0,
+        "subspaces": [
+          "defined",
+          "defined"
+        ],
+        "effective_ranks": [
+          1,
+          1
+        ]
+      },
+      {
+        "tensor": "shared",
+        "donors": [
+          "parallel",
+          "zero"
+        ],
+        "cosine": 1.0,
+        "alignment_tolerance": 7.105427357601002e-15,
+        "joint_nonzero": 1,
+        "opposed": 0,
+        "sign_disagreement": 0.0,
+        "left_overlap": 1.0,
+        "right_overlap": 1.0,
+        "subspaces": [
+          "defined",
+          "defined"
+        ],
+        "effective_ranks": [
+          1,
+          1
+        ]
+      }
+    ],
+    "negative_alignment": [
+      {
+        "tensor": "head",
+        "donors": [
+          "anchor",
+          "opposed"
+        ]
+      },
+      {
+        "tensor": "head",
+        "donors": [
+          "opposed",
+          "parallel"
+        ]
+      }
+    ]
+  }
+}

@@ -41,6 +41,8 @@ Exits 4 and 5 are not passes.
 
 ## Release and source scope
 
+**Quantfit 0.86.0.** Compare checkpoint updates by sign, cosine and leading subspace overlap before choosing a merge. [Details](docs/weightspace.md#task-interference).
+
 **Quantfit 0.85.0.** Predict complete narrower binary ReLU checkpoints from paired networks using symmetry-invariant donor features. [Standalone shallow decoder](docs/weightspace.md#shallow-relu-decoder).
 
 **Quantfit 0.84.0.** Fit a dictionary of paired classifier heads and translate a held-out donor into a standalone recipient. [Head dictionary contract](docs/weightspace.md#held-out-head-translation).
@@ -146,7 +148,7 @@ It does not establish authenticated curation, sensitivity or scientific GO.
 
 This README also covers the [retained-label workflow](docs/retained-labels.md), descriptive [calibration strata](docs/calibration-strata.md), [paired-label diagnostics](docs/calibration-paired.md), explicit [local label review](docs/label-review.md) and [conditional resolution requirements](docs/screen-resolution.md#explicit-requirement-0410).
 
-Install with `pip install "quantfit[inspect,gguf]==0.85.0"`.
+Install with `pip install "quantfit[inspect,gguf]==0.86.0"`.
 
 The observation runs the pinned judge over the original held completions.
 Use its receipt's raw SHA-256 for the offline comparison against one complete

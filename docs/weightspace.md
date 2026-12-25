@@ -66,3 +66,37 @@ Fit `fit_head_dictionary(pairs, out, held_out_families=["new-task"], vocabulary=
 `fit_shallow_encoder(pairs, out, held_out_families=["radial"], ridge=0.001)` learns an affine ridge map from donor features to **every** parameter of a paired, narrower, binary one-hidden-layer ReLU recipient. Each pair has `family`, `donor`, and `recipient`. A checkpoint is a SafeTensors path or a mapping of finite values with `w1` shaped `[hidden,input]`, `b1` and `w2` shaped `[hidden]`, and `b2` shaped `[1]`. Use the same input coordinates and class polarity across families, and a consistent recipient hidden-coordinate convention across training pairs. The input width limit is 512.
 
 `shallow_features(donor)` appends each hidden bias to its input vector v. With outgoing coefficient u, the encoder sums u v / 2, adds the final bias in the intercept coordinate and includes the upper triangle of the summed u v v-transpose / norm(v). Zero vectors contribute zero. Off-diagonal entries are weighted by sqrt(2). Permuting hidden units and positively rescaling each incoming vector with inverse outgoing compensation leaves these features invariant in exact arithmetic. Distinct functions can share moments. The source exclusion compares all moment coordinates with relative and absolute tolerances of 1e-12. Near-identical donor features are conservatively rejected. `decode_shallow(encoder, donor, out, family="radial")` writes four plain F32 SafeTensors arrays. `predict_shallow(out, inputs)` scores those arrays in float64 and assigns class one to nonnegative logits. The synthetic comparison reports complete student performance for each held-out task and donor initialization, including raw regression, shuffled, pruned and output-fingerprint controls.
+
+## Task interference
+
+Save `{"donors":{"east":"east.safetensors","west":"west.safetensors"}}` as
+`tasks.json`. Use paths relative to the current working directory. Run
+
+```sh
+quantfit weightspace interference --base base.safetensors --spec tasks.json --rank 1 --json
+```
+
+The SDK call `quantfit.weightspace.interference(base, donors, rank=1)` also
+accepts NumPy checkpoint mappings. All 2–64 donors must match the base names,
+shapes and dtypes. Non-floating buffers must match byte for byte and are
+excluded. Use finite floating-point updates with a common coordinate system.
+Logical checkpoint digests identify inputs. Neither layout nor hashes prove
+shared training ancestry.
+
+Each row of `task-interference/v1` describes a tensor and an ordered pair of
+donor names. Subtract the base in float64. The cosine normalizes each flattened
+delta after dividing by its peak magnitude. A zero update has undefined
+cosine. `negative_alignment` lists cosines below minus eight times float64
+epsilon per element to avoid calling dot-product roundoff a collision.
+The raw cosine and tolerance remain visible. Sign disagreement divides opposite
+signs by jointly nonzero coordinates and is undefined with no shared support.
+
+For matrices, compute separate left and right leading singular spaces.
+Each overlap is the squared Frobenius norm of the cross-basis product
+`U_a.T @ U_b` divided by the larger retained dimension. Keep at most the
+requested positive rank. Discard singular values at or below
+`epsilon * max(shape) * largest singular value`. If a cutoff splits values
+within this tolerance, report the space as undefined. The same applies to zero
+updates and nonmatrices. JSON null always means undefined. Expect a dense CPU
+SVD per nonzero donor matrix and quadratic pair counts. These diagnostics
+measure parameter geometry and cannot predict task accuracy.

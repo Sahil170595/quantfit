@@ -454,6 +454,7 @@ cross-release runs have been compared; the 0.5 screen has not run).
 | `--base-index` / `--target-index` / `--buffer-bytes` | weightspace encode-shards, decode-shards | Encode and decode an oversized tensor under a measured memory bound. | `validation/2026-12-05-weightspace-shards/` |
 | `--dictionary` | weightspace fit-head-dictionary, translate-head | Train on paired source families and score complete held-out recipients. | `validation/2026-12-05-weightspace-dictionary/` |
 | `--encoder` / `--donor` / `--family` / `--checkpoint` | weightspace fit-shallow, decode-shallow, predict-shallow | Check complete decoded classifiers and planted changes of hidden-unit basis. | `validation/2026-12-05-weightspace-shallow/` |
+| `--base` / `--rank` / `--spec` | weightspace interference | Compare task vectors before merging and locate donor pairs with negative alignment by tensor. | `validation/2026-12-25-weightspace-interference/` |
 | `--base` | weightspace encode, decode | Supply the local SafeTensors base. Decoding checks its logical tensor identity against the manifest. | `tests/test_weightspace.py` |
 | `--target` | weightspace encode | Supply the checkpoint whose tensors the delta reconstructs. | `validation/2026-11-27-weightspace-lossless/` |
 | `--artifact` | weightspace decode | Read the manifest and verify the component sizes, digests and reconstructed tensor commitments. | `tests/test_weightspace.py` |
