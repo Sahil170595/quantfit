@@ -64,13 +64,14 @@ except ModuleNotFoundError:  # pragma: no cover - manual bootstrap only
 # test_a_major_boundary_crossed_under_an_exemption_is_recorded failed on a major no user can
 # reach. The chain, read from PyPI metadata that day: pyproject caps llmcompressor<0.13;
 # llmcompressor 0.12.0 requires transformers>=5.9.0,<=5.10.1; transformers 5.9.0, 5.10.0 and
-# 5.10.1 each require huggingface-hub>=1.5.0,<2.0 (as does 5.17.0, the latest).
+# 5.10.1 each require huggingface-hub>=1.5.0,<2.0 at the time.
+# Transformers 5.25 now requires Hub >=2.4.0,<3.0.
 #
 # Hand-recorded, which is what this script otherwise refuses to do -- so it is pinned: when
 # the parent IS installed, tests/test_ci_constraints.py checks the parent's own
 # Requires-Dist still carries this cap, and fails if the chain moved.
 INHERITED_CAPS: dict[str, tuple[str, str]] = {
-    "huggingface-hub": ("<2.0", "transformers"),  # (cap, the installed parent that imposes it)
+    "huggingface-hub": ("<3.0", "transformers"),  # (cap, the installed parent that imposes it)
 }
 
 # PEP 508 name at the head of a requirement string, up to the first version
@@ -141,7 +142,7 @@ def render(constraints: dict[str, str], pyproject_path: Path) -> str:
         f"# Marker scope: running Python {sys.version_info.major}.{sys.version_info.minor}; regenerate for each target.",
         "# Applied with `pip install -c` so CI cannot install a version the package forbids.",
     ]
-    lines.extend(constraints.values())
+    lines.extend(sorted(constraints.values()))
     return "\n".join(lines) + "\n"
 
 

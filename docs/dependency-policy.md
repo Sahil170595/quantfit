@@ -87,9 +87,10 @@ Read from `pyproject.toml` **[V]**:
 |---|---|---|---|
 | `filelock>=4.3.0,<5` | hard | `<5` | public installs and hosted validation require the patched version for [GHSA-jcqr-c9r9-vgjh](https://github.com/advisories/GHSA-jcqr-c9r9-vgjh), which supports [Python 3.11+](https://pypi.org/project/filelock/4.3.0/) **[V]** |
 | `setuptools>=84.1.0,<85` | hard | `<85` | Torch already requires setuptools at runtime; the raised floor excludes the Windows legacy-install path escape **[V]** |
-| `datasets>=3.0,<=5.0.1` | hard | `<=5.0.1` | preserves the admitted ceiling removed by the llmcompressor 0.14.0.1 security hotfix; later releases require qualification **[V]** |
+| `datasets==5.1.0` | hard | `==5.1.0` | admits Hub 2.x and pins the reviewed remote-only corpus path |
+| `httpx2>=2,<3` | hard | `<3` | Hub 2.x uses its own transport exception hierarchy |
 | `accelerate>=1.0,<=1.15.0` | hard | `<=1.15.0` | preserves the prior compressor ceiling without admitting unqualified patches **[V]** |
-| `llmcompressor>=0.5,<0.15` | hard | `<0.15` | the modifier/oneshot API churns across minors; `backends/compressed_tensors.py` imports `AWQModifier`, `GPTQModifier`, `QuantizationModifier`, `SmoothQuantModifier` and `oneshot` by path **[V]** |
+| `llmcompressor>=0.16,<0.17` | hard | `<0.17` | the modifier/oneshot API churns across minors; `backends/compressed_tensors.py` imports `AWQModifier`, `GPTQModifier`, `QuantizationModifier`, `SmoothQuantModifier` and `oneshot` by path **[V]** |
 | `inspect-ai==0.3.269` | `inspect` | `==0.3.269` | `quantfit/inspect_task.py` depends on `inspect_ai` internals (`SampleScore`/`Score`/`Value`, `inspect_ai.score`, the epoch-reduction behaviour of `Score.value`); the public model/score/lifecycle API and installed consumers are qualified against exactly 0.3.269 **[V]** |
 | `gguf>=0.10,<1.0` | `gguf`, `dev` | `<1.0` | pre-1.0 and tracks llama.cpp; the enums quantfit reads are append-only in practice, so `<1.0` is the honest cap **[V]** |
 | `ruff>=0.16,<0.17` | `dev` | `<0.17` | 0.16.0 shipped new default rules mid-cycle and broke a green branch **[V]** |
@@ -150,7 +151,7 @@ the literal reading of `ROADMAP.md:10` is wrong, and it is stated here rather th
 ignored.
 
 **The separate parent-bound fact is a sub-claim, and it is now machine-checked.** The upper
-end of a *default* install is closed by the capped `llmcompressor` (`torch<=2.14.0,>=2.10.0`
+end of a *default* install is closed by the capped `llmcompressor` (`torch<=2.15.0,>=2.12.0`
 **[V]**, §3.2). That used to be prose in the exemption's reason with nothing verifying it —
 a claim the class system could not check, sitting inside a `BUILD_SELECTED` entry. The entry
 now carries the resolution chain `llmcompressor → torch`, and both premise tests
@@ -165,69 +166,22 @@ is **not** machine-checked, and the exemption says so. **[?]**
 
 ### 3.2 `PARENT_BOUNDED` — an already-capped dependency does the bounding
 
-`llmcompressor` is a **hard** dependency, so every default `pip install quantfit` resolves
-it, and quantfit caps it at `<0.15`. llmcompressor in turn constrains its own stack at
-**both** ends for the remaining exemptions. Read from installed
-`llmcompressor==0.14.0.1` metadata **[V]**:
+`llmcompressor>=0.16,<0.17` is a hard dependency. The installed metadata
+and `tests/test_dependencies.py` give the following bounds for the default install.
 
-```
-torch<=2.14.0,>=2.10.0
-transformers<=5.17.0,>=5.15.0
-```
-
-Those are `<=` pins on exact versions. Adding an independent quantfit cap on top would not add safety; it would add a
-second opinion that can be *unsatisfiable* against llmcompressor's own upper pin, and an
-unresolvable install is harder to diagnose than a caught API break.
-
-| requirement | chain that bounds it |
-|---|---|
-| `transformers>=4.56` | `llmcompressor` → `transformers` **[V]** |
-| `huggingface_hub>=0.25` | `llmcompressor` → `transformers` → `huggingface-hub` (`transformers==5.17.0` declares `huggingface-hub<2.0,>=1.5.0`; `datasets==5.0.1` declares `huggingface-hub<2.0,>=0.25.0`) **[V]** |
-
-**The chain is checked, not asserted.** `test_parent_bounded_premises_hold_against_installed_metadata`
-walks each link and re-reads the bound from that package's own metadata. This is not
-decorative: the first draft of the exemption table claimed `llmcompressor` bounds
-`huggingface_hub`, and the test rejected it — llmcompressor declares no constraint on
-`huggingface_hub` at all **[V]**. The entry now names the real two-link chain. Separately,
-`test_parent_bounded_exemptions_root_in_a_dependency_quantfit_itself_caps` fails the moment
-`llmcompressor` loses its own cap, because every entry in this class collapses with it.
-
-The 0.14.0.1 hotfix removed datasets/accelerate upper bounds along with the Pillow cap.
-The installed-metadata premise test caught both lost bounds. Quantfit now caps those
-two directly at `<=5.0.1` and `<=1.15.0`, with the original public floors unchanged; they
-are no longer parent-bound exemptions. `test_compressor_hotfix_retains_qualified_dependency_ceilings`
-accepts the qualified versions and rejects the next patch releases **[V]**.
-
-**Scope of the argument.** Parent bounds hold on the full-dependency install path.
-The source unit and numerical roles intentionally omit the compressor; their versions are
-fixed by the complete CI lock instead. Installed-artifact, consumer-action, dependency
-audit, backend qualification and canary roles use the full locked runtime. `pip check`
-validates that the candidate's published dependency metadata accepts that runtime **[V]**.
-Fresh resolution is exercised independently by the daily drift workflow.
-
-**The floors named above cannot bind, and that is the sharpest limitation in this section.**
-The transformers entry used to argue that the `>=4.56` floor in `pyproject.toml` was "the
-correct instrument" for the `torch_dtype → dtype` break, i.e. the substitute for the cap it
-does not have. It is not an instrument at all on the path this exemption is about:
-`llmcompressor` requires `transformers>=5.15.0`, so on any default install the parent's floor
-is the binding one and quantfit's `>=4.56` is unreachable. The same is true of every floor in
-this class, read from installed metadata **[V]**:
-
-| quantfit declares | the chain already requires | so quantfit's floor is |
+| quantfit declares | inherited constraint | effect |
 |---|---|---|
-| `torch>=2.4` | `llmcompressor` → `torch>=2.10.0` | inert on a default install |
-| `transformers>=4.56` | `llmcompressor` → `transformers>=5.15.0` | inert |
-| `huggingface_hub>=0.25` | `llmcompressor` → `transformers` → `huggingface-hub>=1.5.0` | inert |
+| `torch>=2.4` | `llmcompressor` → `torch>=2.12.0,<=2.15.0` | quantfit floor inert |
+| `transformers>=5.25.0` | `llmcompressor` → `transformers>=5.24.0,<=5.27.1` | excludes releases affected by [GHSA-p9cj-vqc4-6qf6](https://github.com/advisories/GHSA-p9cj-vqc4-6qf6) |
+| `huggingface_hub>=2.4.0` | `llmcompressor` → `transformers` → `huggingface-hub>=2.4.0,<3.0` | matches Transformer floor |
 
-The lighter source roles do not claim full-runtime acceptance; that proof comes from
-the installed wheel/sdist and backend jobs. Their complete graph is still locked.
-
-`test_floors_that_cannot_bind_are_recorded_not_discovered` computes this table from
-installed metadata and pins it **[V]**. It deliberately does **not** fail on the three above:
-raising a floor is itself a claim that the new version was validated (§5), and this file does
-not own `pyproject.toml`. What it fails on is a *new* inert floor, or one of these three being
-raised without the record being updated. **[?]** Raising all three to their parents' floors is
-the obvious fix and needs a run to justify; it is a maintainer decision, listed in §5.
+`test_floors_that_cannot_bind_are_recorded_not_discovered` verifies this table.
+Lighter roles still consume the hash lock. Full runtime validation comes from
+installed distributions and backend jobs. The 2026-12-25 security update moves
+the compressor cap because earlier versions excluded patched Transformers.
+The CPU evidence in [validation](../validation/2026-12-25-compressor/)
+covers packed RTN, reload and inference. GPU AWQ/GPTQ and paired safety
+qualification (§5) remain unverified and are not claimed for this update.
 
 **`accelerate` deserves a separate note.** It is a hard dependency that quantfit imports
 **nowhere** — asserted by `test_accelerate_is_declared_but_never_imported` **[V]**. The
@@ -310,28 +264,14 @@ shape as `accelerate` in §3.2.
 Two consequences follow from having no upper bound, and neither is fixed by any argument
 above. They are recorded mechanically instead of being left implicit.
 
-**Floors that cannot bind** — §3.2's table. Five of the five chain-bearing floors are inert
-on a default install.
+**Floors that cannot bind.** Only Torch has an inert floor among these chains (§3.2).
 
-**Major version boundaries crossed with nothing stopping them.** A cap is the only
-instrument that prevents a major change; these requirements deliberately have none, so what
-is recorded. The previous metadata snapshot recorded transformers 5.10.1 and datasets
-4.8.5; the current hosted lock records the following graph **[V]**:
+**Major boundaries crossed without a direct cap.** Psutil (5 → 7) and pytest (8 → 9)
+are the remaining entries in
+`test_a_major_boundary_crossed_under_an_exemption_is_recorded`. That test rejects
+a further crossing. For Transformers and Hub the new security and compatibility
+floors are in the installed majors. Datasets is directly pinned.
 
-| requirement | declared floor | resolves to | crossed |
-|---|---|---|---|
-| `transformers` | `>=4.56` | 5.17.0 | **4 → 5**, hard dependency |
-| `huggingface_hub` | `>=0.25` | 1.31.0 | **0 → 1**, hard dependency — the largest relative jump here |
-| `psutil` | `>=5.9` | 7.2.2 | 5 → 7, but the single call site is premise-tested (§3.3) |
-| `pytest` | `>=8.0` | 9.0.3 | 8 → 9, and this one **is** recorded — the absorbed bump is §3.5's evidence |
-
-No direct cap stopped these crossings. The parent bounds still hold; validation is a
-separate claim. Datasets previously crossed 3 → 5 under an exemption; it is now directly
-capped at 5.0.1. Its narrow datasets-5 registry update remains tied to the pinned
-probe-corpus canary in `validation/2026-10-04-hosted-ci/`, not general datasets compatibility.
-`test_a_major_boundary_crossed_under_an_exemption_is_recorded` pins the observed major
-list; a further crossing fails until its scope is recorded **[V]**. Public floors were
-not raised, and this does not validate every API of those dependencies.
 
 ---
 
@@ -463,19 +403,31 @@ name/version pair alongside installed external pairs. It does not select only
 the current interpreter's marker branches or deduplicate by name. Exact same
 lookup pairs may be shared; conflicting versions use separate minimal layers,
 each passed to the existing `pip-audit --strict --disable-pip --no-deps` CLI.
-All layers are attempted and any vulnerability, collection, launch or service
-failure fails the command. Only the declared virtual root/installed candidate
-are excluded. Unknown lock schema, package source or version fails closed.
+All layers are attempted. Collection, launch and service failures fail the command.
+Only the declared virtual root and candidate are excluded from the inventory.
+Every finding fails except the following time-limited reachability decision.
+
+**2026-12-25 security maintenance.** Docutils 0.23.1 and Transformers 5.25.0
+address [the installed audit failures](https://github.com/Sahil170595/quantfit/actions/runs/51804799512)
+except [CVE-2026-137940](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9).
+Pillow remains a hard transitive requirement of llmcompressor. Its vulnerable
+ImageMath arithmetic on image pixels is outside quantfit's text workflows.
+This is a scope decision, not a fix or a guarantee for other Pillow consumers.
+The audit isolates Pillow 13.0.0 for strict inspection. It emits a warning
+only for this single advisory and alias, with no listed fix, before 2027-02-01 UTC.
+A fix, any additional finding, an ImageMath reference in the Python sources of
+quantfit, llmcompressor, Transformers or Datasets, or expiry invalidates the
+decision. See `tools/ci_dependency_audit.py` and `tests/test_ci_dependency_audit.py`.
+
+An unknown lock schema, package source or version fails closed.
 The narrow Torch CPU-to-public advisory mapping stays explicit and retains
 original pair provenance. This is advisory coverage of the enumerated pairs,
 not a promise about future disclosures, transitive binary integrity or compromise.
 
 **Raising a FLOOR needs a run too, and this is the half that is easy to forget.** Every row
 above is written for a cap, but a floor is the same kind of claim pointed the other way: it
-says "this version works, older ones may not". The floors §3.2 lists as inert, and the three
-majors §3.7 lists as crossed, would all be fixed by raising a floor — and none of those
-raises should happen without the corresponding row's run. That is why this document records
-them as open rather than quietly bumping the numbers.
+says a version works. Raising the inert floor in §3.2 or either crossed major in §3.7
+requires the corresponding run.
 
 **The rule that makes this more than a checklist:** a cap that is raised without its run is
 indistinguishable from a cap that was never there. If the run cannot happen on hardware

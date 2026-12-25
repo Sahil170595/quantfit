@@ -126,9 +126,9 @@ def test_the_caps_that_motivated_this_tool_are_actually_emitted():
 
 def test_an_inherited_cap_is_emitted_for_a_dependency_pyproject_bounds_only_through_a_parent():
     """huggingface_hub 2.0.0 reached CI's unit job on 2026-09-25 because that job installs
-    it WITHOUT transformers, the parent that caps it at <2.0 in every real install."""
+    it without transformers. The current parent caps Hub at <3.0."""
     emitted = cc.collect(_pyproject())
-    assert emitted["huggingface-hub"].endswith(",<2.0"), emitted["huggingface-hub"]
+    assert emitted["huggingface-hub"].endswith(",<3.0"), emitted["huggingface-hub"]
 
 
 def test_every_inherited_cap_names_a_parent_bounded_exemption():

@@ -1,8 +1,10 @@
 """Exercise the existing audit command's inventory, without advisory network calls."""
 
 import importlib.util
+import json
 import subprocess
 import sys
+from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -55,6 +57,66 @@ def test_every_universal_version_is_audited_alongside_installed(tmp_path, monkey
     assert "filelock==3.20.3" in pairs
     assert len(batches) == 2
     assert all(len({pin.split("==")[0] for pin in batch}) == len(batch) for batch in batches)
+
+
+@pytest.mark.parametrize(
+    ("change", "allowed"),
+    [
+        ("exact", True),
+        ("fix", False),
+        ("other", False),
+        ("version", False),
+        ("package", False),
+        ("expired", False),
+        ("missing", False),
+        ("skip", False),
+        ("reachable", False),
+        ("invalid", False),
+    ],
+)
+def test_no_patch_review_applies_only_to_one_known_unreachable_finding(tmp_path, monkeypatch, change, allowed):
+    helper, _, _ = _fixture(tmp_path, monkeypatch)
+    finding = {"id": "CVE-2026-137940", "fix_versions": [], "aliases": ["GHSA-rr9w-vmjp-9cg9"]}
+    row = {"name": "pillow", "version": "13.0.0", "vulns": [finding]}
+    today = date(2026, 12, 25)
+    if change == "fix":
+        finding["fix_versions"] = ["13.0.1"]
+    if change == "other":
+        row["vulns"].append({"id": "CVE-OTHER"})
+    if change in {"version", "package"}:
+        row["version" if change == "version" else "name"] = "other"
+    if change == "expired":
+        today = date(2027, 2, 1)
+    if change == "missing":
+        del finding["fix_versions"]
+    if change == "skip":
+        row["skip_reason"] = "collection failure"
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "__init__.py").touch()
+    (source / "consumer.py").write_text("from PIL import ImageMath" if change == "reachable" else "import json")
+    report = "bad" if change == "invalid" else json.dumps({"dependencies": [row], "fixes": []})
+    assert helper._reviewed_pillow(report, today, [source]) is allowed
+
+
+def test_pillow_review_never_suppresses_other_package_findings(tmp_path, monkeypatch, capsys):
+    helper, lock, batches = _fixture(tmp_path, monkeypatch)
+    with lock.open("a") as stream:
+        stream.write('[[package]]\nname="pillow"\nversion="13.0.0"\nsource={registry="https://pypi.org/simple"}\n')
+    original = helper.subprocess.run
+    monkeypatch.setattr(helper, "_reviewed_pillow", lambda *args: True)
+    monkeypatch.setattr(helper, "_pillow_sources", list)
+
+    def fail(argv, **kwargs):
+        original(argv, **kwargs)
+        return subprocess.CompletedProcess(argv, 1, stdout="{}")
+
+    monkeypatch.setattr(helper.subprocess, "run", fail)
+    with pytest.raises(SystemExit, match="1"):
+        helper.main()
+    assert ["pillow==13.0.0"] in batches
+    assert len(batches) == 3
+    assert "CVE-2026-137940" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("failed_layer", [1, 2])

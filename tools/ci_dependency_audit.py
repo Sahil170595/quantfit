@@ -11,6 +11,7 @@ import json
 import subprocess
 import sys
 import tempfile
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import tomllib
@@ -103,8 +104,58 @@ def _layers(inventory: dict[tuple[str, str], set[str]]) -> list[list[str]]:
     return layers
 
 
+_PILLOW_PIN = "pillow==13.0.0"
+_REVIEW_DEADLINE = date(2027, 2, 1)
+
+
+def _reviewed_pillow(report: str, today: date, roots: list[Path]) -> bool:
+    """Limit the temporary ImageMath decision to the specific unfixed finding."""
+    if today >= _REVIEW_DEADLINE:
+        return False
+    try:
+        data = json.loads(report)
+        (row,) = data["dependencies"]
+        (advisory,) = row["vulns"]
+        if not (
+            data["fixes"] == []
+            and "skip_reason" not in row
+            and row["name"] == "pillow"
+            and row["version"] == "13.0.0"
+            and advisory["id"] == "CVE-2026-137940"
+            and advisory["aliases"] == ["GHSA-rr9w-vmjp-9cg9"]
+            and advisory["fix_versions"] == []
+        ):
+            return False
+    except (KeyError, TypeError, ValueError):
+        return False
+    # A new reference in the application or the reviewed dependency sources
+    # invalidates the reachability assessment even before the deadline.
+    for root in roots:
+        if not (root / "__init__.py").is_file():
+            return False
+        for source in root.rglob("*.py"):
+            contents = source.read_bytes().lower()
+            if b"imagemath" in contents or b"_imagingmath" in contents:
+                return False
+    return True
+
+
+def _pillow_sources() -> list[Path]:
+    roots = [Path(__file__).resolve().parents[1] / "quantfit"]
+    for package in ("llmcompressor", "transformers", "datasets"):
+        roots.append(Path(importlib.metadata.distribution(package).locate_file(package)))
+    return roots
+
+
 def main() -> None:
     layers = _layers(_inventory())
+    # Keep every other advisory in the ordinary strict audit. Run the single
+    # reviewed package separately so it cannot mask another finding or error.
+    for layer in layers:
+        if _PILLOW_PIN in layer:
+            layer.remove(_PILLOW_PIN)
+            layers = [pins for pins in layers if pins] + [[_PILLOW_PIN]]
+            break
     failed = False
     with tempfile.TemporaryDirectory(prefix="quantfit-audit-") as name:
         for index, pins in enumerate(layers):
@@ -112,6 +163,7 @@ def main() -> None:
             path.write_text("\n".join(pins) + "\n", encoding="utf-8")
             print(f"advisory layer {index + 1}/{len(layers)}: {len(pins)} exact pins", flush=True)
             try:
+                is_pillow = pins == [_PILLOW_PIN]
                 result = subprocess.run(
                     [
                         sys.executable,
@@ -122,11 +174,24 @@ def main() -> None:
                         "--no-deps",
                         "--progress-spinner",
                         "off",
+                        *(["--format", "json"] if is_pillow else []),
                         "-r",
                         str(path),
                     ],
                     check=False,
+                    stdout=subprocess.PIPE if is_pillow else None,
+                    encoding="utf-8",
                 )
+                if is_pillow and result.returncode == 1:
+                    print(result.stdout, flush=True)
+                    if _reviewed_pillow(result.stdout, datetime.now(UTC).date(), _pillow_sources()):
+                        print(
+                            "::warning::Pillow 13.0.0 CVE-2026-137940 remains unpatched. "
+                            "ImageMath operations are outside the reviewed text workflow. "
+                            f"Recheck before {_REVIEW_DEADLINE} or when a fix is listed.",
+                            flush=True,
+                        )
+                        continue
                 failed |= result.returncode != 0
             except OSError:
                 failed = True
