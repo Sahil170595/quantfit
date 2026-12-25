@@ -266,3 +266,96 @@ error, with at least one strict improvement. Exact ties survive.
 Incremental cost excludes only a reused original checkpoint. The standalone
 target incurs the same cost on both axes. The [held-out example](../validation/2026-12-25-weightspace-evaluate/)
 shows why both storage assumptions matter.
+
+## Paired token drift
+
+Save an aligned batch as `tokens.json`. Each map assigns one contiguous
+integer ID per token. Both maps must match exactly. Provide every ID,
+including any padding IDs. The caller is responsible for verifying the
+maps against the actual tokenizers and using a shared tokenization.
+
+```json
+{"input_ids":[[0,1,0],[0,0,1]],"attention_mask":[[1,1,0],[0,1,1]],"donor_vocab":{"a":0,"b":1},"recipient_vocab":{"a":0,"b":1}}
+```
+
+```sh
+quantfit weightspace token-drift --donor source.safetensors --recipient restored.safetensors --spec tokens.json --json
+```
+
+The CLI and `quantfit.weightspace.token_drift(donor, recipient, **batch)`
+accept local causal SafeTensors checkpoints. Each has finite floating
+tensors `embedding[V,H]`, `recurrent[H,H]`, `projection[H,V]` and `bias[V]`.
+Starting from zero, advance `h = tanh(embedding[id] + h @ recurrent)`
+at each active position and use `h @ projection + bias` for the next token.
+Masked positions leave state unchanged. V is vocabulary size, H is hidden
+width. NumPy checkpoint mappings work too.
+
+For other causal architectures pass callables accepting keyword arguments
+`input_ids` and `attention_mask` and returning NumPy logits shaped
+`[batch, positions, vocabulary]`. Alternatively call
+`logit_drift(donor_logits, recipient_logits, **batch)` from the same module.
+Adapters must honor the mask and return pre-softmax logits before shifting.
+Use floating-point logits or exact integers of magnitude at most 2^53.
+
+Position t scores the distributions at t−1 when both positions are active.
+Compute KL(donor || recipient) in nats using centered float64 log probabilities.
+The overall mean weights every eligible transition equally. The first
+position, padding and empty sequences have zero count and a null mean
+where no pair contributes. A batch with no eligible pair is rejected.
+`token-drift/v1` returns only aggregate values and hashes of the alignment,
+vocabulary, scored logits and any local checkpoints. A logit hash does not
+authenticate the caller's model. This measures distributions on fixed
+prefixes, not free-running output quality.
+
+## Bounded SQL evaluation
+
+Use `quantfit weightspace score-sql --spec answers.json --json` or
+`quantfit.weightspace.score_sql(rows, references, outputs)`. A minimal
+`answers.json` for two equivalent filters and an incorrect control follows.
+
+```json
+{"rows":[[1,"red",4],[2,"blue",7]],"references":["SELECT id FROM items WHERE category='red'"],"outputs":{"donor":["SELECT id FROM items WHERE id=1"],"recipient":["SELECT id FROM items WHERE amount<5"],"control":["SELECT id FROM items"]}}
+```
+
+Each fresh in-memory SQLite database contains only
+`items(id, category, amount)` with 1–512 synthetic rows. Use unique IDs,
+signed 32-bit integer IDs and amounts and 1–32 ASCII letters, digits,
+spaces, hyphens or underscores for category. After setup, enable
+[query-only mode](https://www.sqlite.org/pragma.html#pragma_query_only)
+and authorize only reads of this table and the supported aggregates.
+There is no database path argument.
+
+The evaluator accepts a restricted SELECT grammar and constructs a query
+with bound literal parameters. Select one to three named columns, *, COUNT(*),
+MIN(amount), MAX(amount) or SUM(amount) from items. Optionally add a single
+WHERE comparison (=, <>, <, <=, >, >=) against an integer or a single-quoted
+category and ORDER BY one column with optional ASC or DESC. Compare column
+count and the unordered multiset of result rows, retaining duplicates.
+When the reference requests ORDER BY, require exact row sequence instead.
+For non-unique ordering fields, break ties by ascending ID in both queries.
+An invalid reference aborts evaluation. An invalid candidate, missing EOS,
+statement longer than 512 characters or budget exhaustion counts as an
+incorrect attempt. The `row_limit` defaults to 64 (maximum 512).
+`step_limit` defaults to 10000 (maximum 100000), measured using SQLite's
+[progress callback](https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.set_progress_handler).
+SQLite versions can differ in instruction counts.
+
+For a live run use the [recurrent layout](#paired-token-drift) and declare
+one shared vocabulary. The following `tasks.json` uses SQL fragment tokens.
+
+```json
+{"rows":[[1,"red",4],[2,"blue",7]],"vocab":{"count":0,"SELECT COUNT(*)":1," FROM items":2,"end":3},"cases":[{"prefix":[0],"reference":[1,2]}],"eos_id":3,"max_tokens":8}
+```
+
+```sh
+quantfit weightspace sql-drift --donor a.safetensors --recipient b.safetensors --control c.safetensors --spec tasks.json --json
+```
+
+`sql_drift(donor, recipient, control, **spec)` greedily decodes from each
+prefix alone, joining tokens literally. The budget includes EOS and defaults
+to 32 tokens (maximum 64). Use 1–128 cases, 1–64 IDs per prefix and
+reference excluding EOS, at most 512 vocabulary entries of up to 128
+characters each and hidden width at most 256. A separate teacher-forced
+pass scores all transitions in prefix + reference + EOS. The report
+contains counts, rates, changes from donor correctness, global KL and
+commitments. It omits queries, rows and individual model outputs.

@@ -16,6 +16,14 @@ def add_parser(commands):
     enc.add_argument("--bits", type=int, choices=[4, 8], help="Signed group code width (default 4).")
     enc.add_argument("--group-size", type=int, help="Elements per quantization group (default 64).")
     enc.add_argument("--rank", type=int, help="Maximum retained matrix rank for low-rank-v1.")
+    score = sub.add_parser("score-sql", help="Compare exact bounded SQL outputs on synthetic local items.")
+    score.add_argument("--spec", required=True)
+    sql = sub.add_parser("sql-drift", help="Run three local causal checkpoints on synthetic SQL tasks.")
+    for flag in ("--donor", "--recipient", "--control", "--spec"):
+        sql.add_argument(flag, required=True)
+    drift = sub.add_parser("token-drift", help="Compare teacher-forced next-token distributions.")
+    for flag in ("--donor", "--recipient", "--spec"):
+        drift.add_argument(flag, required=True)
     sweep = sub.add_parser("evaluate", help="Measure held-out classifier accuracy and physical codec costs.")
     for flag in ("--base", "--target", "--spec"):
         sweep.add_argument(flag, required=True)
@@ -115,6 +123,9 @@ def run(args, emit):
         merge_ties,
         predict_head,
         predict_shallow,
+        score_sql,
+        sql_drift,
+        token_drift,
         translate_head,
     )
     from quantfit.weightspace.head import load_spec, require
@@ -128,6 +139,32 @@ def run(args, emit):
             bits=args.bits,
             group_size=args.group_size,
             rank=args.rank,
+        )
+    elif args.weight_cmd in ("score-sql", "sql-drift"):
+        spec = load_spec(args.spec)
+        if args.weight_cmd == "score-sql":
+            needed = {"rows", "references", "outputs"}
+            require(needed <= spec.keys() <= needed | {"row_limit", "step_limit"}, "invalid SQL score spec")
+            result = score_sql(**spec)
+        else:
+            needed = {"rows", "cases", "vocab", "eos_id"}
+            require(
+                needed <= spec.keys() <= needed | {"max_tokens", "row_limit", "step_limit"}, "invalid SQL task spec"
+            )
+            result = sql_drift(args.donor, args.recipient, args.control, **spec)
+        return emit(args, f"weightspace/{args.weight_cmd}", 0, result, lambda: print(result["arms"]))
+    elif args.weight_cmd == "token-drift":
+        spec = load_spec(args.spec)
+        require(
+            spec.keys() == {"input_ids", "attention_mask", "donor_vocab", "recipient_vocab"}, "invalid token drift spec"
+        )
+        result = token_drift(args.donor, args.recipient, **spec)
+        return emit(
+            args,
+            "weightspace/token-drift",
+            0,
+            result,
+            lambda: print(f"{result['count']} pairs, mean KL {result['mean_kl_nats']:.6g} nats"),
         )
     elif args.weight_cmd == "evaluate":
         spec = load_spec(args.spec)

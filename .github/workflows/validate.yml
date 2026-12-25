@@ -189,6 +189,8 @@ jobs:
           python -I tools/ci_weightspace_residual.py
           python -I tools/ci_weightspace_mixed.py
           python -I tools/ci_weightspace_evaluate.py
+          python -I tools/ci_weightspace_drift.py
+          python -I tools/ci_weightspace_sql.py
 
   consumer-action:
     needs: distribution
