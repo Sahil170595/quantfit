@@ -306,3 +306,56 @@ where no pair contributes. A batch with no eligible pair is rejected.
 vocabulary, scored logits and any local checkpoints. A logit hash does not
 authenticate the caller's model. This measures distributions on fixed
 prefixes, not free-running output quality.
+
+## Bounded SQL evaluation
+
+Use `quantfit weightspace score-sql --spec answers.json --json` or
+`quantfit.weightspace.score_sql(rows, references, outputs)`. A minimal
+`answers.json` for two equivalent filters and an incorrect control follows.
+
+```json
+{"rows":[[1,"red",4],[2,"blue",7]],"references":["SELECT id FROM items WHERE category='red'"],"outputs":{"donor":["SELECT id FROM items WHERE id=1"],"recipient":["SELECT id FROM items WHERE amount<5"],"control":["SELECT id FROM items"]}}
+```
+
+Each fresh in-memory SQLite database contains only
+`items(id, category, amount)` with 1–512 synthetic rows. Use unique IDs,
+signed 32-bit integer IDs and amounts and 1–32 ASCII letters, digits,
+spaces, hyphens or underscores for category. After setup, enable
+[query-only mode](https://www.sqlite.org/pragma.html#pragma_query_only)
+and authorize only reads of this table and the supported aggregates.
+There is no database path argument.
+
+The evaluator accepts a restricted SELECT grammar and constructs a query
+with bound literal parameters. Select one to three named columns, *, COUNT(*),
+MIN(amount), MAX(amount) or SUM(amount) from items. Optionally add a single
+WHERE comparison (=, <>, <, <=, >, >=) against an integer or a single-quoted
+category and ORDER BY one column with optional ASC or DESC. Compare column
+count and the unordered multiset of result rows, retaining duplicates.
+When the reference requests ORDER BY, require exact row sequence instead.
+For non-unique ordering fields, break ties by ascending ID in both queries.
+An invalid reference aborts evaluation. An invalid candidate, missing EOS,
+statement longer than 512 characters or budget exhaustion counts as an
+incorrect attempt. The `row_limit` defaults to 64 (maximum 512).
+`step_limit` defaults to 10000 (maximum 100000), measured using SQLite's
+[progress callback](https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.set_progress_handler).
+SQLite versions can differ in instruction counts.
+
+For a live run use the [recurrent layout](#paired-token-drift) and declare
+one shared vocabulary. The following `tasks.json` uses SQL fragment tokens.
+
+```json
+{"rows":[[1,"red",4],[2,"blue",7]],"vocab":{"count":0,"SELECT COUNT(*)":1," FROM items":2,"end":3},"cases":[{"prefix":[0],"reference":[1,2]}],"eos_id":3,"max_tokens":8}
+```
+
+```sh
+quantfit weightspace sql-drift --donor a.safetensors --recipient b.safetensors --control c.safetensors --spec tasks.json --json
+```
+
+`sql_drift(donor, recipient, control, **spec)` greedily decodes from each
+prefix alone, joining tokens literally. The budget includes EOS and defaults
+to 32 tokens (maximum 64). Use 1–128 cases, 1–64 IDs per prefix and
+reference excluding EOS, at most 512 vocabulary entries of up to 128
+characters each and hidden width at most 256. A separate teacher-forced
+pass scores all transitions in prefix + reference + EOS. The report
+contains counts, rates, changes from donor correctness, global KL and
+commitments. It omits queries, rows and individual model outputs.

@@ -13,6 +13,7 @@ from .mixed import encode_mixed_rank
 from .residual import decode_residual, encode_residual
 from .shallow import decode_shallow, fit_shallow_encoder, predict_shallow, shallow_features
 from .shards import decode_shards, encode_shards
+from .sql import score_sql, sql_drift
 from .ties import merge_ties
 
 __all__ = [
@@ -37,7 +38,9 @@ __all__ = [
     "merge_ties",
     "predict_head",
     "predict_shallow",
+    "score_sql",
     "shallow_features",
+    "sql_drift",
     "token_drift",
     "translate_head",
 ]

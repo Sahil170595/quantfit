@@ -13,6 +13,11 @@
 > patch release would misstate the surface change. `docs/validation-matrix.md` §1 is the
 > live answer to "is 0.10 met", and it still says NOT MET.
 
+## 0.92.0 — 2026-12-25
+
+- Score exact SQL execution on a synthetic fixture for donor, recipient and control alongside teacher-forced KL.
+- Check the [installed-wheel measurements](validation/2026-12-25-weightspace-sql/functional.json).
+
 ## 0.91.0 — 2026-12-25
 
 - Measure teacher-forced next-token KL by sequence and position on vocabulary-aligned model pairs.

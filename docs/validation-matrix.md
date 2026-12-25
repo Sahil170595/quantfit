@@ -460,6 +460,7 @@ cross-release runs have been compared; the 0.5 screen has not run).
 | `--budget-bytes` / `--max-rank` / `--spec` | weightspace encode-mixed-rank | Allocate per-matrix SVD ranks to minimize measured squared error under a complete on-disk byte budget. | `validation/2026-12-25-weightspace-mixed/` |
 | `--base` / `--target` / `--spec` | weightspace evaluate | Measure affine classifier accuracy, reconstruction error and physical storage on a common set of held-out labels. | `validation/2026-12-25-weightspace-evaluate/` |
 | `--donor` / `--recipient` / `--spec` | weightspace token-drift | Measure teacher-forced next-token KL by sequence and position on vocabulary-aligned model pairs. | `validation/2026-12-25-weightspace-drift/` |
+| `--control` / `--donor` / `--recipient` / `--spec` | weightspace score-sql, sql-drift | Score exact SQL execution on a synthetic fixture for donor, recipient and control alongside teacher-forced KL. | `validation/2026-12-25-weightspace-sql/` |
 | `--base` | weightspace encode, decode | Supply the local SafeTensors base. Decoding checks its logical tensor identity against the manifest. | `tests/test_weightspace.py` |
 | `--target` | weightspace encode | Supply the checkpoint whose tensors the delta reconstructs. | `validation/2026-11-27-weightspace-lossless/` |
 | `--artifact` | weightspace decode | Read the manifest and verify the component sizes, digests and reconstructed tensor commitments. | `tests/test_weightspace.py` |
