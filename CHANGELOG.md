@@ -13,6 +13,11 @@
 > patch release would misstate the surface change. `docs/validation-matrix.md` §1 is the
 > live answer to "is 0.10 met", and it still says NOT MET.
 
+## 0.90.0 — 2026-12-25
+
+- Measure affine classifier accuracy, reconstruction error and physical storage on a common set of held-out labels.
+- Check the [installed-wheel measurements](validation/2026-12-25-weightspace-evaluate/functional.json).
+
 ## 0.89.0 — 2026-12-25
 
 - Allocate per-matrix SVD ranks to minimize measured squared error under a complete on-disk byte budget.

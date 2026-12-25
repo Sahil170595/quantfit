@@ -219,3 +219,50 @@ This exact search targets small and medium CPU experiments. Full SVDs,
 serialization per rank and the number of nondominated states can become
 expensive. The [exhaustive example](../validation/2026-12-25-weightspace-mixed/)
 checks physical bytes and post-decode error. It makes no task accuracy claim.
+
+## Behavioral rate distortion
+
+Use compatible local checkpoints containing only floating-point
+`weight` of shape `[classes, features]` and `bias` of shape `[classes]`.
+Provide at least two classes. Save the following example as `held-out.json`
+for a two-feature classifier.
+
+```json
+{
+  "inputs": [[1, 0], [-1, 0], [0, 1]],
+  "labels": [0, 1, 0],
+  "settings": [
+    {"codec": "dense"},
+    {"codec": "grouped-int-v1", "bits": 4, "group_size": 64},
+    {"codec": "low-rank-v1", "rank": 1}
+  ]
+}
+```
+
+```sh
+quantfit weightspace evaluate --base base.safetensors --target target.safetensors --spec held-out.json --json
+```
+
+The SDK call is `quantfit.weightspace.evaluate(base, target, inputs, labels,
+settings=settings)`. Each of the 1–128 settings evaluates the same immutable
+checkpoint snapshots. Additional choices include `xor-bytes-v1`,
+`task-vector-v1` and `mixed-rank-v1` with its budget or fixed rank arguments.
+Use finite features and one integer class index per row. Keep these labels
+out of source training and encoder tuning. The tool passes neither examples
+nor labels to the encoder. It cannot certify your split or turn the best
+observed result into an independent test of a selected setting.
+
+The dense reference is the standalone target file. Each other arm writes
+and verifies a real bundle, reloads the decoded checkpoint and measures the
+sum of squared parameter errors in float64. Accuracy is the fraction of
+labels matching the largest affine logit, breaking ties by lowest index.
+Only aggregates and commitments leave the evaluator. Temporary artifacts
+are removed after each arm. Incompatible or infeasible arms fail the sweep.
+
+`frontiers.cold_bytes` and `frontiers.incremental_bytes` contain zero-based
+row indices in sweep order. A row is dominated when another uses no more
+bytes, makes at least as many correct predictions and has no larger squared
+error, with at least one strict improvement. Exact ties survive.
+Incremental cost excludes only a reused original checkpoint. The standalone
+target incurs the same cost on both axes. The [held-out example](../validation/2026-12-25-weightspace-evaluate/)
+shows why both storage assumptions matter.

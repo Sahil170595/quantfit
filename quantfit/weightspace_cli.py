@@ -16,6 +16,9 @@ def add_parser(commands):
     enc.add_argument("--bits", type=int, choices=[4, 8], help="Signed group code width (default 4).")
     enc.add_argument("--group-size", type=int, help="Elements per quantization group (default 64).")
     enc.add_argument("--rank", type=int, help="Maximum retained matrix rank for low-rank-v1.")
+    sweep = sub.add_parser("evaluate", help="Measure held-out classifier accuracy and physical codec costs.")
+    for flag in ("--base", "--target", "--spec"):
+        sweep.add_argument(flag, required=True)
     mixed = sub.add_parser("encode-mixed-rank", help="Minimize squared error within a physical byte budget.")
     for flag in ("--base", "--target", "--out"):
         mixed.add_argument(flag, required=True)
@@ -103,6 +106,7 @@ def run(args, emit):
         encode_mixed_rank,
         encode_residual,
         encode_shards,
+        evaluate,
         export_lora,
         fit_head_dictionary,
         fit_shallow_encoder,
@@ -124,6 +128,19 @@ def run(args, emit):
             bits=args.bits,
             group_size=args.group_size,
             rank=args.rank,
+        )
+    elif args.weight_cmd == "evaluate":
+        spec = load_spec(args.spec)
+        require(spec.keys() == {"settings", "inputs", "labels"}, "expected settings, inputs and labels")
+        result = evaluate(args.base, args.target, **spec)
+        return emit(
+            args,
+            "weightspace/evaluate",
+            0,
+            result,
+            lambda: print(
+                f"{len(result['rows'])} arms, {result['cases']} cases, frontier indices {result['frontiers']}"
+            ),
         )
     elif args.weight_cmd == "encode-mixed-rank":
         ranks = None

@@ -458,6 +458,7 @@ cross-release runs have been compared; the 0.5 screen has not run).
 | `--keep` / `--scale` / `--spec` | weightspace merge-ties | Build a standalone TIES checkpoint from compatible donors, with explicit trimming, sign election, donor weights and scale. | `validation/2026-12-25-weightspace-ties/` |
 | `--shared-bits` / `--shared-group-size` | weightspace encode-residual, decode-residual | Store a quantized task mean and separate grouped offsets or compare with direct grouped quantization. | `validation/2026-12-25-weightspace-residual/` |
 | `--budget-bytes` / `--max-rank` / `--spec` | weightspace encode-mixed-rank | Allocate per-matrix SVD ranks to minimize measured squared error under a complete on-disk byte budget. | `validation/2026-12-25-weightspace-mixed/` |
+| `--base` / `--target` / `--spec` | weightspace evaluate | Measure affine classifier accuracy, reconstruction error and physical storage on a common set of held-out labels. | `validation/2026-12-25-weightspace-evaluate/` |
 | `--base` | weightspace encode, decode | Supply the local SafeTensors base. Decoding checks its logical tensor identity against the manifest. | `tests/test_weightspace.py` |
 | `--target` | weightspace encode | Supply the checkpoint whose tensors the delta reconstructs. | `validation/2026-11-27-weightspace-lossless/` |
 | `--artifact` | weightspace decode | Read the manifest and verify the component sizes, digests and reconstructed tensor commitments. | `tests/test_weightspace.py` |
