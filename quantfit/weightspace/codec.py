@@ -55,8 +55,12 @@ def file_record(name: str, data: bytes, role: str, phases: list[str]) -> dict:
     return {"path": name, "role": role, "phases": phases, "size_bytes": len(data), "sha256": sha(data)}
 
 
+def manifest_bytes(manifest: dict) -> bytes:
+    return (json.dumps(manifest, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()
+
+
 def publish(out, manifest: dict, files: dict[str, bytes]) -> dict:
-    raw = (json.dumps(manifest, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()
+    raw = manifest_bytes(manifest)
     require(len(raw) <= MAX_MANIFEST_BYTES, "manifest exceeds size limit")
     members = {"manifest.json": raw, **files}
     _publish_flat_bundle(Path(out), members, order=tuple(members))
@@ -173,6 +177,11 @@ def decode(base, artifact, out, *, scale: float = 1.0, max_bytes: int = MAX_FILE
     declaration = doc.get("codec")
     require(isinstance(declaration, dict), "missing codec declaration")
     codec = declaration.get("id")
+    if codec == "mixed-rank-v1":
+        from .mixed import restore_mixed
+
+        result = restore_mixed(base, path, doc, scale, max_bytes)
+        return _write_output(result, out, codec, scale, max_bytes)
     params = {}
     if codec == _lowbit.LOWBIT:
         supplied = declaration.get("parameters")
@@ -229,6 +238,10 @@ def decode(base, artifact, out, *, scale: float = 1.0, max_bytes: int = MAX_FILE
             and identity(result) == ids.get("target"),
             "decoded tensor commitment mismatch",
         )
+    return _write_output(result, out, codec, scale, max_bytes)
+
+
+def _write_output(result, out, codec, scale, max_bytes):
     output = serialize(result)
     require(len(output) <= max_bytes, "decoded checkpoint exceeds byte budget")
     _publish_archive(str(out), output, ())

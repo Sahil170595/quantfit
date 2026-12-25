@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import math
 import re
+import sys
 
 import numpy as np
 
@@ -67,7 +67,7 @@ def extract(original, wanted):
 
 
 def restore(original, payload, doc, scale):
-    require(type(scale) in (int, float) and math.isfinite(scale), "scale must be a finite real number")
+    require(type(scale) in (int, float) and abs(scale) <= sys.float_info.max, "scale must be a finite real number")
     meta = doc.get("metadata")
     require(isinstance(meta, dict), "missing task-vector metadata")
     unchanged = meta.get("unchanged")

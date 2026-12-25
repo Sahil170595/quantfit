@@ -35,10 +35,10 @@ Quantfit 0.61.0 adds the all-or-none `screen-summary --control-report PATH --con
 [supplied-control annotation](saved-screen-control-evidence.md) alongside native screen results.
 
 Quantfit 0.57.0 adds reference-action selected-axis forwarding through the native
-CLI `--axis-threshold AXIS=PP` policy. Installation commands below use 0.88.0.
+CLI `--axis-threshold AXIS=PP` policy. Installation commands below use 0.89.0.
 See the [reference action](ci-integration.md#selected-axis-reference-action).
 
-This reference documents quantfit 0.88.0, including pinned alternative probe corpora,
+This reference documents quantfit 0.89.0, including pinned alternative probe corpora,
 private offline adjudication review,
 descriptive two-judge diagnostics,
 capture-backed receiving, whole-target saved adjudication screens and annotation chunks,
@@ -1315,3 +1315,5 @@ Run `quantfit weightspace encode-shards --base-index base/model.safetensors.inde
 `quantfit weightspace merge-ties --base base.safetensors --spec tasks.json --keep 0.2 --scale 1 --out merged.safetensors --json` writes a new checkpoint. [Conflict-aware merging](weightspace.md#conflict-aware-merging).
 
 `quantfit weightspace encode-residual --base base.safetensors --spec tasks.json --bits 4 --group-size 64 --shared-bits 8 --shared-group-size 64 --out bundle --json` groups updates. `quantfit weightspace decode-residual --base base.safetensors --artifact bundle/manifest.json --donor east --out east-new.safetensors --json` restores one model. [Shared residual quantization](weightspace.md#shared-residual-quantization).
+
+`quantfit weightspace encode-mixed-rank --base base.safetensors --target target.safetensors --budget-bytes 100000 --max-rank 8 --out bundle --json` assigns ranks. Use `quantfit weightspace encode-mixed-rank --base base.safetensors --target target.safetensors --spec ranks.json --out alternative --json` to encode a fixed assignment. [Mixed rank budgets](weightspace.md#mixed-rank-budgets).

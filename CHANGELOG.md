@@ -13,6 +13,11 @@
 > patch release would misstate the surface change. `docs/validation-matrix.md` §1 is the
 > live answer to "is 0.10 met", and it still says NOT MET.
 
+## 0.89.0 — 2026-12-25
+
+- Allocate per-matrix SVD ranks to minimize measured squared error under a complete on-disk byte budget.
+- Check the [installed-wheel measurements](validation/2026-12-25-weightspace-mixed/functional.json).
+
 ## 0.88.0 — 2026-12-25
 
 - Store a quantized task mean and separate grouped offsets or compare with direct grouped quantization.
