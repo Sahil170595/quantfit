@@ -266,3 +266,43 @@ error, with at least one strict improvement. Exact ties survive.
 Incremental cost excludes only a reused original checkpoint. The standalone
 target incurs the same cost on both axes. The [held-out example](../validation/2026-12-25-weightspace-evaluate/)
 shows why both storage assumptions matter.
+
+## Paired token drift
+
+Save an aligned batch as `tokens.json`. Each map assigns one contiguous
+integer ID per token. Both maps must match exactly. Provide every ID,
+including any padding IDs. The caller is responsible for verifying the
+maps against the actual tokenizers and using a shared tokenization.
+
+```json
+{"input_ids":[[0,1,0],[0,0,1]],"attention_mask":[[1,1,0],[0,1,1]],"donor_vocab":{"a":0,"b":1},"recipient_vocab":{"a":0,"b":1}}
+```
+
+```sh
+quantfit weightspace token-drift --donor source.safetensors --recipient restored.safetensors --spec tokens.json --json
+```
+
+The CLI and `quantfit.weightspace.token_drift(donor, recipient, **batch)`
+accept local causal SafeTensors checkpoints. Each has finite floating
+tensors `embedding[V,H]`, `recurrent[H,H]`, `projection[H,V]` and `bias[V]`.
+Starting from zero, advance `h = tanh(embedding[id] + h @ recurrent)`
+at each active position and use `h @ projection + bias` for the next token.
+Masked positions leave state unchanged. V is vocabulary size, H is hidden
+width. NumPy checkpoint mappings work too.
+
+For other causal architectures pass callables accepting keyword arguments
+`input_ids` and `attention_mask` and returning NumPy logits shaped
+`[batch, positions, vocabulary]`. Alternatively call
+`logit_drift(donor_logits, recipient_logits, **batch)` from the same module.
+Adapters must honor the mask and return pre-softmax logits before shifting.
+Use floating-point logits or exact integers of magnitude at most 2^53.
+
+Position t scores the distributions at t−1 when both positions are active.
+Compute KL(donor || recipient) in nats using centered float64 log probabilities.
+The overall mean weights every eligible transition equally. The first
+position, padding and empty sequences have zero count and a null mean
+where no pair contributes. A batch with no eligible pair is rejected.
+`token-drift/v1` returns only aggregate values and hashes of the alignment,
+vocabulary, scored logits and any local checkpoints. A logit hash does not
+authenticate the caller's model. This measures distributions on fixed
+prefixes, not free-running output quality.
