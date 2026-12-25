@@ -13,6 +13,11 @@
 > patch release would misstate the surface change. `docs/validation-matrix.md` §1 is the
 > live answer to "is 0.10 met", and it still says NOT MET.
 
+## 0.87.0 — 2026-12-25
+
+- Build a standalone TIES checkpoint from compatible donors, with explicit trimming, sign election, donor weights and scale.
+- Check the [installed-wheel measurements](validation/2026-12-25-weightspace-ties/functional.json).
+
 ## 0.86.0 — 2026-12-25
 
 - Compare task vectors before merging and locate donor pairs with negative alignment by tensor.
