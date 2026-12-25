@@ -1,0 +1,116 @@
+{
+  "version": "0.89.0",
+  "assignment_count": 12,
+  "minimum_cold_bytes": 2785,
+  "infeasible_budget_bytes": 2784,
+  "verified_transition_budgets": [
+    {
+      "budget_bytes": 2785,
+      "cold_bytes": 2785,
+      "squared_error": 116.0625,
+      "ranks": {
+        "head": 0,
+        "proj": 0
+      }
+    },
+    {
+      "budget_bytes": 2824,
+      "cold_bytes": 2824,
+      "squared_error": 35.0625,
+      "ranks": {
+        "head": 1,
+        "proj": 0
+      }
+    },
+    {
+      "budget_bytes": 2841,
+      "cold_bytes": 2824,
+      "squared_error": 35.0625,
+      "ranks": {
+        "head": 1,
+        "proj": 0
+      }
+    },
+    {
+      "budget_bytes": 2853,
+      "cold_bytes": 2853,
+      "squared_error": 35.0,
+      "ranks": {
+        "head": 2,
+        "proj": 0
+      }
+    },
+    {
+      "budget_bytes": 2880,
+      "cold_bytes": 2880,
+      "squared_error": 10.0625,
+      "ranks": {
+        "head": 1,
+        "proj": 1
+      }
+    },
+    {
+      "budget_bytes": 2888,
+      "cold_bytes": 2880,
+      "squared_error": 10.0625,
+      "ranks": {
+        "head": 1,
+        "proj": 1
+      }
+    },
+    {
+      "budget_bytes": 2909,
+      "cold_bytes": 2909,
+      "squared_error": 10.0,
+      "ranks": {
+        "head": 2,
+        "proj": 1
+      }
+    },
+    {
+      "budget_bytes": 2927,
+      "cold_bytes": 2927,
+      "squared_error": 1.0625,
+      "ranks": {
+        "head": 1,
+        "proj": 2
+      }
+    },
+    {
+      "budget_bytes": 2936,
+      "cold_bytes": 2927,
+      "squared_error": 1.0625,
+      "ranks": {
+        "head": 1,
+        "proj": 2
+      }
+    },
+    {
+      "budget_bytes": 2956,
+      "cold_bytes": 2956,
+      "squared_error": 1.0,
+      "ranks": {
+        "head": 2,
+        "proj": 2
+      }
+    },
+    {
+      "budget_bytes": 2975,
+      "cold_bytes": 2975,
+      "squared_error": 0.0625,
+      "ranks": {
+        "head": 1,
+        "proj": 3
+      }
+    },
+    {
+      "budget_bytes": 3004,
+      "cold_bytes": 3004,
+      "squared_error": 0.0,
+      "ranks": {
+        "head": 2,
+        "proj": 3
+      }
+    }
+  ]
+}

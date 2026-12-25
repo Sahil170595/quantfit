@@ -179,3 +179,43 @@ already included in code bytes. Equal bit widths do not imply equal costs.
 In the [equal-byte example](../validation/2026-12-25-weightspace-residual/)
 the shared arm lowers held-out logit error on nearby updates and increases it
 on independent updates. Measure on your own tasks before choosing an arm.
+
+## Mixed rank budgets
+
+Use the installed CLI to allocate and decode a mixed-rank bundle.
+
+```sh
+quantfit weightspace encode-mixed-rank --base base.safetensors --target target.safetensors --budget-bytes 100000 --max-rank 8 --out bundle --json
+quantfit weightspace decode --base base.safetensors --artifact bundle/manifest.json --out recovered.safetensors --json
+```
+
+Use `quantfit.weightspace.encode_mixed_rank(base, target, out,
+budget_bytes=100000, max_rank=8)` or supply `ranks={"layer": 1, "head": 0}`
+instead of both budget options. For a fixed CLI assignment, use
+`--spec ranks.json` containing `{"ranks":{"layer":1,"head":0}}`.
+Supply every changed matrix and no other tensor. Rank zero drops that
+matrix update. Changed nonmatrix tensors always use dense float64 deltas.
+Unchanged tensors are copied. Ordinary `decode` also permits scaled updates.
+
+For each changed matrix, compute one CPU SVD and measure squared error
+against the desired tensor **after** reconstruction at the original dtype.
+Search ranks from zero through the smaller dimension, optionally capped
+by `max_rank`. Exclude candidates outside the file limit or representable
+float64 error and reconstruction range. The optimizer minimizes the sum
+of measured layer losses. Ties prefer fewer cold bytes, then the
+lexicographically smaller rank tuple in sorted tensor order.
+
+The `mixed-rank-v1` bundle stores the base, dense updates and one SafeTensors
+file per changed matrix. Separate files make layer costs additive. Measure
+the smallest serialized assignment, including the manifest and headers.
+For every alternative charge the actual factor file bytes plus changes in
+the decimal widths of file size, rank and measured error. Hashes have fixed
+width. A dynamic program prunes states dominated by cheaper assignments and
+verifies the final serialized length before publishing. Infeasible budgets
+report `minimum cold bytes` without creating an output. The budget includes
+the base even when a caller can share it.
+
+This exact search targets small and medium CPU experiments. Full SVDs,
+serialization per rank and the number of nondominated states can become
+expensive. The [exhaustive example](../validation/2026-12-25-weightspace-mixed/)
+checks physical bytes and post-decode error. It makes no task accuracy claim.

@@ -16,6 +16,13 @@ def add_parser(commands):
     enc.add_argument("--bits", type=int, choices=[4, 8], help="Signed group code width (default 4).")
     enc.add_argument("--group-size", type=int, help="Elements per quantization group (default 64).")
     enc.add_argument("--rank", type=int, help="Maximum retained matrix rank for low-rank-v1.")
+    mixed = sub.add_parser("encode-mixed-rank", help="Minimize squared error within a physical byte budget.")
+    for flag in ("--base", "--target", "--out"):
+        mixed.add_argument(flag, required=True)
+    bound = mixed.add_mutually_exclusive_group(required=True)
+    bound.add_argument("--budget-bytes", type=int, help="Maximum cold bundle bytes including the base.")
+    bound.add_argument("--spec", help="JSON object with a fixed ranks mapping for changed matrices.")
+    mixed.add_argument("--max-rank", type=int, help="Optional per-matrix search cap for a byte budget.")
     pairs = sub.add_parser("interference", help="Compare task vectors before merging checkpoints.")
     pairs.add_argument("--base", required=True)
     pairs.add_argument("--spec", required=True, help="JSON object with a donors mapping of labels to local paths.")
@@ -93,6 +100,7 @@ def run(args, emit):
         decode_shallow,
         decode_shards,
         encode,
+        encode_mixed_rank,
         encode_residual,
         encode_shards,
         export_lora,
@@ -116,6 +124,15 @@ def run(args, emit):
             bits=args.bits,
             group_size=args.group_size,
             rank=args.rank,
+        )
+    elif args.weight_cmd == "encode-mixed-rank":
+        ranks = None
+        if args.spec is not None:
+            spec = load_spec(args.spec)
+            require(spec.keys() == {"ranks"} and isinstance(spec["ranks"], dict), "expected ranks mapping")
+            ranks = spec["ranks"]
+        result = encode_mixed_rank(
+            args.base, args.target, args.out, budget_bytes=args.budget_bytes, ranks=ranks, max_rank=args.max_rank
         )
     elif args.weight_cmd == "encode-residual":
         spec = load_spec(args.spec)
