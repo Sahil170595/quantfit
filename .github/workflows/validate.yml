@@ -192,6 +192,7 @@ jobs:
           python -I tools/ci_weightspace_drift.py
           python -I tools/ci_weightspace_sql.py
           python -I tools/ci_weightspace_recipient.py
+          python -I tools/ci_weightspace_paired.py
 
   consumer-action:
     needs: distribution

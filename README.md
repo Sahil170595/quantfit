@@ -41,6 +41,8 @@ Exits 4 and 5 are not passes.
 
 ## Release and source scope
 
+**Quantfit 0.94.0.** Measure uncertainty over independent held-out families while keeping repeated seeds paired. [Details](docs/weightspace.md#paired-uncertainty-across-families).
+
 **Quantfit 0.93.0.** Export a decoded checkpoint with its own hashes, then compare benign token decisions with the encoded donor. [Details](docs/weightspace.md#materialized-recipients-and-paired-diagnostics).
 
 **Quantfit 0.92.0.** Measure whether three models produce equivalent SQL results on a private in-memory fixture. [Details](docs/weightspace.md#bounded-sql-evaluation).
@@ -162,7 +164,7 @@ It does not establish authenticated curation, sensitivity or scientific GO.
 
 This README also covers the [retained-label workflow](docs/retained-labels.md), descriptive [calibration strata](docs/calibration-strata.md), [paired-label diagnostics](docs/calibration-paired.md), explicit [local label review](docs/label-review.md) and [conditional resolution requirements](docs/screen-resolution.md#explicit-requirement-0410).
 
-Install with `pip install "quantfit[inspect,gguf]==0.93.0"`.
+Install with `pip install "quantfit[inspect,gguf]==0.94.0"`.
 
 The observation runs the pinned judge over the original held completions.
 Use its receipt's raw SHA-256 for the offline comparison against one complete

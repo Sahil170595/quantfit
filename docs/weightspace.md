@@ -413,3 +413,51 @@ Report counts, runtime and input commitments only. With zero eligible pairs
 the regression count is null. Refusal robustness is always unmeasured.
 The marker is a synthetic decision rule. This diagnostic cannot validate
 a judge, establish model safety or enter the native report gate.
+
+## Paired uncertainty across families
+
+Use `quantfit weightspace paired-interval --spec paired.json --json` or
+`quantfit.weightspace.paired_interval(records, confidence=0.95, draws=None, seed=0, method="bootstrap")`.
+Supply local paired scores on held-out tasks or template families. For example,
+
+```json
+{
+  "method":"enumerate",
+  "records":[
+    {"family":"a","example":"x","seed":1,"donor":1,"recipient":0},
+    {"family":"a","example":"x","seed":2,"donor":0,"recipient":0.5},
+    {"family":"b","example":"y","seed":1,"donor":0,"recipient":0},
+    {"family":"b","example":"y","seed":2,"donor":0,"recipient":1}
+  ]
+}
+```
+
+Supply 1–100000 records. Both scores must be finite in [0,1]. Use
+nonblank string IDs of at most 128 characters and unsigned 64-bit seeds.
+Each family, experiment seed and example triple must be unique. Families
+must share the same seed set. Within each family the examples must be the
+same for every seed. Hold model, probe and scoring conditions fixed across
+arms and define families before inspecting the scores.
+
+First average recipient minus donor within every family and seed cell,
+then give cells equal weight. A larger family cannot dominate the estimate.
+In each replicate, sample F family IDs with replacement and S seed IDs
+with replacement. Cross the two selections, keeping each seed shared
+across sampled families and all paired examples together. With a single
+seed the interval is conditional on that seed. With fewer than two
+families report `unresolved`, a point estimate and no interval.
+
+Bootstrap uses the top-level resampling `seed`, sorted family and seed IDs,
+then Python `Random.randrange` for F indices followed by S in each draw.
+Use 100–100000 draws (default 2000). For `enumerate`, omit `draws` and
+evaluate all F^F × S^S ordered selections, including multiplicities.
+Both modes have limits of 100000 replicates and 20 million cell visits.
+At each equal-tail probability q use the sorted value at one-based
+index ceil(q × replicates). Confidence must be strictly between zero
+and one. The report keeps counts and a digest of the canonical sorted
+pairs, omitting individual scores and IDs.
+
+This describes the observed sample under independent families and
+exchangeable seeds. Exact enumeration removes simulation variability
+only. Few clusters or unmodeled dependence can make percentile
+intervals unreliable. This does not alter the QSR gate.

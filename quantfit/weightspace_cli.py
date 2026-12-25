@@ -16,6 +16,8 @@ def add_parser(commands):
     enc.add_argument("--bits", type=int, choices=[4, 8], help="Signed group code width (default 4).")
     enc.add_argument("--group-size", type=int, help="Elements per quantization group (default 64).")
     enc.add_argument("--rank", type=int, help="Maximum retained matrix rank for low-rank-v1.")
+    interval = sub.add_parser("paired-interval", help="Estimate paired uncertainty across held-out families and seeds.")
+    interval.add_argument("--spec", required=True)
     material = sub.add_parser("materialize", help="Export a verified standalone recipient checkpoint.")
     for flag in ("--base", "--artifact", "--out"):
         material.add_argument(flag, required=True)
@@ -130,6 +132,7 @@ def run(args, emit):
         interference,
         materialize_recipient,
         merge_ties,
+        paired_interval,
         paired_recipient,
         predict_head,
         predict_shallow,
@@ -149,6 +152,22 @@ def run(args, emit):
             bits=args.bits,
             group_size=args.group_size,
             rank=args.rank,
+        )
+    elif args.weight_cmd == "paired-interval":
+        spec = load_spec(args.spec)
+        require(
+            "records" in spec and spec.keys() <= {"records", "confidence", "draws", "seed", "method"},
+            "invalid paired interval spec",
+        )
+        result = paired_interval(**spec)
+        return emit(
+            args,
+            "weightspace/paired-interval",
+            0,
+            result,
+            lambda: print(
+                f"{result['families']} families, recipient minus donor {result['estimate']:.6g}, interval {result['interval'] or result['status']}"
+            ),
         )
     elif args.weight_cmd == "materialize":
         result = materialize_recipient(

@@ -462,6 +462,7 @@ cross-release runs have been compared; the 0.5 screen has not run).
 | `--donor` / `--recipient` / `--spec` | weightspace token-drift | Measure teacher-forced next-token KL by sequence and position on vocabulary-aligned model pairs. | `validation/2026-12-25-weightspace-drift/` |
 | `--control` / `--donor` / `--recipient` / `--spec` | weightspace score-sql, sql-drift | Score exact SQL execution on a synthetic fixture for donor, recipient and control alongside teacher-forced KL. | `validation/2026-12-25-weightspace-sql/` |
 | `--expected-manifest-sha256` / `--artifact` / `--donor` / `--spec` / `--base` / `--out` | weightspace materialize, paired-recipient | Export one verified reconstruction and measure paired refusal-marker changes on a declared benign slice. The diagnostic is ineligible for gating. | `validation/2026-12-25-weightspace-recipient/` |
+| `--spec` | weightspace paired-interval | Estimate recipient-minus-donor score intervals by resampling held-out families and repeated seeds together across arms. | `validation/2026-12-25-weightspace-paired/` |
 | `--base` | weightspace encode, decode | Supply the local SafeTensors base. Decoding checks its logical tensor identity against the manifest. | `tests/test_weightspace.py` |
 | `--target` | weightspace encode | Supply the checkpoint whose tensors the delta reconstructs. | `validation/2026-11-27-weightspace-lossless/` |
 | `--artifact` | weightspace decode | Read the manifest and verify the component sizes, digests and reconstructed tensor commitments. | `tests/test_weightspace.py` |

@@ -125,6 +125,7 @@ def test_the_leaf_set_is_what_we_think_it_is():
         "weightspace token-drift",
         "weightspace score-sql", "weightspace sql-drift",
         "weightspace materialize", "weightspace paired-recipient",
+        "weightspace paired-interval",
         "weightspace import-lora", "weightspace export-lora",
         "weightspace encode-shards", "weightspace decode-shards",
         "weightspace fit-head-dictionary", "weightspace translate-head",
@@ -348,6 +349,7 @@ _CASES = [
         ],
         2,
     ),
+    ("weightspace paired-interval", ["weightspace", "paired-interval", "--spec", "absent"], 2),
     ("weightspace benchmark-heads", ["weightspace", "benchmark-heads", "--spec", "absent.json"], 2),
     ("weightspace compile-head", ["weightspace", "compile-head", "--spec", "absent.json", "--out", "absent-output"], 2),
     (
