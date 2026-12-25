@@ -132,6 +132,20 @@ def decode_residual(base, artifact, out, *, donor, max_bytes=MAX_FILE_BYTES) -> 
     """Verify a shared package and write a standalone checkpoint for one donor."""
     path = Path(artifact)
     doc = read_json(_read(path, MAX_MANIFEST_BYTES))
+    selected = _restore_residual(base, path, doc, donor, max_bytes)
+    raw = serialize(selected)
+    require(len(raw) <= max_bytes, "restored checkpoint exceeds byte budget")
+    _publish_archive(str(out), raw, ())
+    return {
+        "codec": RESIDUAL,
+        "donor": donor,
+        "reconstructed": identity(selected),
+        "bytes": len(raw),
+        "sha256": sha(raw),
+    }
+
+
+def _restore_residual(base, path, doc, donor, max_bytes):
     declaration = doc.get("codec")
     require(doc.get("schema") == SCHEMA and isinstance(declaration, dict), "invalid residual manifest")
     p = declaration.get("parameters")
@@ -172,8 +186,6 @@ def decode_residual(base, artifact, out, *, donor, max_bytes=MAX_FILE_BYTES) -> 
             result[name] = apply(t, update, 1.0)
         require(identity(result) == restored[label], "residual reconstruction commitment mismatch")
         if label == donor:
-            raw = serialize(result)
+            selected = result
     require(not payload, "unexpected residual payload tensors")
-    require(len(raw) <= max_bytes, "restored checkpoint exceeds byte budget")
-    _publish_archive(str(out), raw, ())
-    return {"codec": RESIDUAL, "donor": donor, "reconstructed": restored[donor], "bytes": len(raw), "sha256": sha(raw)}
+    return selected

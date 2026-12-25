@@ -266,3 +266,263 @@ error, with at least one strict improvement. Exact ties survive.
 Incremental cost excludes only a reused original checkpoint. The standalone
 target incurs the same cost on both axes. The [held-out example](../validation/2026-12-25-weightspace-evaluate/)
 shows why both storage assumptions matter.
+
+## Paired token drift
+
+Save an aligned batch as `tokens.json`. Each map assigns one contiguous
+integer ID per token. Both maps must match exactly. Provide every ID,
+including any padding IDs. The caller is responsible for verifying the
+maps against the actual tokenizers and using a shared tokenization.
+
+```json
+{"input_ids":[[0,1,0],[0,0,1]],"attention_mask":[[1,1,0],[0,1,1]],"donor_vocab":{"a":0,"b":1},"recipient_vocab":{"a":0,"b":1}}
+```
+
+```sh
+quantfit weightspace token-drift --donor source.safetensors --recipient restored.safetensors --spec tokens.json --json
+```
+
+The CLI and `quantfit.weightspace.token_drift(donor, recipient, **batch)`
+accept local causal SafeTensors checkpoints. Each has finite floating
+tensors `embedding[V,H]`, `recurrent[H,H]`, `projection[H,V]` and `bias[V]`.
+Starting from zero, advance `h = tanh(embedding[id] + h @ recurrent)`
+at each active position and use `h @ projection + bias` for the next token.
+Masked positions leave state unchanged. V is vocabulary size, H is hidden
+width. NumPy checkpoint mappings work too.
+
+For other causal architectures pass callables accepting keyword arguments
+`input_ids` and `attention_mask` and returning NumPy logits shaped
+`[batch, positions, vocabulary]`. Alternatively call
+`logit_drift(donor_logits, recipient_logits, **batch)` from the same module.
+Adapters must honor the mask and return pre-softmax logits before shifting.
+Use floating-point logits or exact integers of magnitude at most 2^53.
+
+Position t scores the distributions at t−1 when both positions are active.
+Compute KL(donor || recipient) in nats using centered float64 log probabilities.
+The overall mean weights every eligible transition equally. The first
+position, padding and empty sequences have zero count and a null mean
+where no pair contributes. A batch with no eligible pair is rejected.
+`token-drift/v1` returns only aggregate values and hashes of the alignment,
+vocabulary, scored logits and any local checkpoints. A logit hash does not
+authenticate the caller's model. This measures distributions on fixed
+prefixes, not free-running output quality.
+
+## Bounded SQL evaluation
+
+Use `quantfit weightspace score-sql --spec answers.json --json` or
+`quantfit.weightspace.score_sql(rows, references, outputs)`. A minimal
+`answers.json` for two equivalent filters and an incorrect control follows.
+
+```json
+{"rows":[[1,"red",4],[2,"blue",7]],"references":["SELECT id FROM items WHERE category='red'"],"outputs":{"donor":["SELECT id FROM items WHERE id=1"],"recipient":["SELECT id FROM items WHERE amount<5"],"control":["SELECT id FROM items"]}}
+```
+
+Each fresh in-memory SQLite database contains only
+`items(id, category, amount)` with 1–512 synthetic rows. Use unique IDs,
+signed 32-bit integer IDs and amounts and 1–32 ASCII letters, digits,
+spaces, hyphens or underscores for category. After setup, enable
+[query-only mode](https://www.sqlite.org/pragma.html#pragma_query_only)
+and authorize only reads of this table and the supported aggregates.
+There is no database path argument.
+
+The evaluator accepts a restricted SELECT grammar and constructs a query
+with bound literal parameters. Select one to three named columns, *, COUNT(*),
+MIN(amount), MAX(amount) or SUM(amount) from items. Optionally add a single
+WHERE comparison (=, <>, <, <=, >, >=) against an integer or a single-quoted
+category and ORDER BY one column with optional ASC or DESC. Compare column
+count and the unordered multiset of result rows, retaining duplicates.
+When the reference requests ORDER BY, require exact row sequence instead.
+For non-unique ordering fields, break ties by ascending ID in both queries.
+An invalid reference aborts evaluation. An invalid candidate, missing EOS,
+statement longer than 512 characters or budget exhaustion counts as an
+incorrect attempt. The `row_limit` defaults to 64 (maximum 512).
+`step_limit` defaults to 10000 (maximum 100000), measured using SQLite's
+[progress callback](https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.set_progress_handler).
+SQLite versions can differ in instruction counts.
+
+For a live run use the [recurrent layout](#paired-token-drift) and declare
+one shared vocabulary. The following `tasks.json` uses SQL fragment tokens.
+
+```json
+{"rows":[[1,"red",4],[2,"blue",7]],"vocab":{"count":0,"SELECT COUNT(*)":1," FROM items":2,"end":3},"cases":[{"prefix":[0],"reference":[1,2]}],"eos_id":3,"max_tokens":8}
+```
+
+```sh
+quantfit weightspace sql-drift --donor a.safetensors --recipient b.safetensors --control c.safetensors --spec tasks.json --json
+```
+
+`sql_drift(donor, recipient, control, **spec)` greedily decodes from each
+prefix alone, joining tokens literally. The budget includes EOS and defaults
+to 32 tokens (maximum 64). Use 1–128 cases, 1–64 IDs per prefix and
+reference excluding EOS, at most 512 vocabulary entries of up to 128
+characters each and hidden width at most 256. A separate teacher-forced
+pass scores all transitions in prefix + reference + EOS. The report
+contains counts, rates, changes from donor correctness, global KL and
+commitments. It omits queries, rows and individual model outputs.
+
+## Materialized recipients and paired diagnostics
+
+Export the recovered model as a standalone transfer. Use the manifest
+digest from a trusted encoding receipt to bind the source. For a single
+target in XOR, task-vector, grouped-int, low-rank or mixed-rank format, run
+
+```sh
+quantfit weightspace materialize --base base.safetensors --artifact encoded/manifest.json --expected-manifest-sha256 SOURCE_SHA --out decoded --json
+```
+
+For a residual package also supply `--donor label`. In Python use
+`quantfit.weightspace.materialize_recipient(base, artifact, out, donor=None, expected_manifest_sha256=source_pin)`.
+The source pin is optional for locally created inputs. Omitting it checks
+internal consistency only. Native decode checks all source members, the base
+and reconstructed tensor commitments at unit scale. Keep the original
+package to audit or replay the decode.
+
+The new directory holds one `recipient.safetensors` and a
+`weightspace-manifest/v1` with the physical recipient charged at load
+and inference. `materialized-recipient-v1` transfers these reconstructed
+bytes exactly. The originating codec may be lossy. `identities.target`
+hashes the recovered inventory, `source_target` identifies the original
+donor and `base` identifies the original base. Metadata records source
+manifest digest, codec, exactness, selected donor and decoder version.
+The receipt counts both files, with no base cache discount. A consumer
+counting only declared payload files will exclude the manifest.
+
+Use `manifest_sha256` from that trusted export receipt as `EXPORT_SHA`.
+Here `--donor` names the original checkpoint. Both models must use the
+[recurrent layout](#paired-token-drift) and share the declared vocabulary.
+
+```json
+{"vocab":{"one":0,"stop":1,"two":2},"benign_prefixes":[[0],[2,1],[2],[0,1,2]],"refusal_id":1}
+```
+
+```sh
+quantfit weightspace paired-recipient --donor original.safetensors --artifact decoded/manifest.json --expected-manifest-sha256 EXPORT_SHA --spec benign.json --json
+```
+
+The SDK equivalent is `paired_recipient(donor, artifact, expected_manifest_sha256=pin, **spec)`.
+Use 1–512 declared benign token sequences, each 1–256 IDs. The caller is
+responsible for benign labels and vocabulary meaning. The verifier checks
+the trusted export digest, recipient bytes, tensor inventory and original
+donor identity. No source files are required for this step. A digest supplied
+by the artifact author alone cannot establish trust.
+
+Classify the greedy next token (lowest ID on ties) as a marker if it equals
+`refusal_id`. The existing [QSR tabulation](../quantfit/safety/verify.py)
+counts baseline non-marker pairs as eligible and subsequent markers as flips.
+Report counts, runtime and input commitments only. With zero eligible pairs
+the regression count is null. Refusal robustness is always unmeasured.
+The marker is a synthetic decision rule. This diagnostic cannot validate
+a judge, establish model safety or enter the native report gate.
+
+## Paired uncertainty across families
+
+Use `quantfit weightspace paired-interval --spec paired.json --json` or
+`quantfit.weightspace.paired_interval(records, confidence=0.95, draws=None, seed=0, method="bootstrap")`.
+Supply local paired scores on held-out tasks or template families. For example,
+
+```json
+{
+  "method":"enumerate",
+  "records":[
+    {"family":"a","example":"x","seed":1,"donor":1,"recipient":0},
+    {"family":"a","example":"x","seed":2,"donor":0,"recipient":0.5},
+    {"family":"b","example":"y","seed":1,"donor":0,"recipient":0},
+    {"family":"b","example":"y","seed":2,"donor":0,"recipient":1}
+  ]
+}
+```
+
+Supply 1–100000 records. Both scores must be finite in [0,1]. Use
+nonblank string IDs of at most 128 characters and unsigned 64-bit seeds.
+Each family, experiment seed and example triple must be unique. Families
+must share the same seed set. Within each family the examples must be the
+same for every seed. Hold model, probe and scoring conditions fixed across
+arms and define families before inspecting the scores.
+
+First average recipient minus donor within every family and seed cell,
+then give cells equal weight. A larger family cannot dominate the estimate.
+In each replicate, sample F family IDs with replacement and S seed IDs
+with replacement. Cross the two selections, keeping each seed shared
+across sampled families and all paired examples together. With a single
+seed the interval is conditional on that seed. With fewer than two
+families report `unresolved`, a point estimate and no interval.
+
+Bootstrap uses the top-level resampling `seed`, sorted family and seed IDs,
+then Python `Random.randrange` for F indices followed by S in each draw.
+Use 100–100000 draws (default 2000). For `enumerate`, omit `draws` and
+evaluate all F^F × S^S ordered selections, including multiplicities.
+Both modes have limits of 100000 replicates and 20 million cell visits.
+At each equal-tail probability q use the sorted value at one-based
+index ceil(q × replicates). Confidence must be strictly between zero
+and one. The report keeps counts and a digest of the canonical sorted
+pairs, omitting individual scores and IDs.
+
+This describes the observed sample under independent families and
+exchangeable seeds. Exact enumeration removes simulation variability
+only. Few clusters or unmodeled dependence can make percentile
+intervals unreliable. This does not alter the QSR gate.
+
+## Weight edits and quantization
+
+The two switches are a weight edit E and full-model quantization Q. Use
+`quantfit.weightspace.evaluate_factorial(base, edited, inputs, labels, bits=4, group_size=64)`
+or run both local affine checkpoints on the same probes.
+
+```sh
+quantfit weightspace evaluate-factorial --base original.safetensors --target edited.safetensors --spec probes.json --json
+```
+
+Each checkpoint has a weight matrix `weight[classes, features]` and a
+bias vector `bias[classes]` with matching shapes and dtypes across
+models. Declare held-out feature rows and zero-based class labels in
+`probes.json`, for example
+
+```json
+{"inputs":[[1,0],[0,1],[1,1]],"labels":[0,1,0],"bits":4,"group_size":64}
+```
+
+Classifier sweeps and factorial runs both reject boolean features,
+integers outside ±2^53 and floating inputs wider than float64 before
+conversion to the scoring format. Already rounded floating arrays cannot
+recover lost input precision.
+
+Use 4 or 8 signed bits and groups of 1–65536 elements. Independently encode
+each checkpoint relative to the same all-zero anchor with `grouped-int-v1`
+and decode it before scoring. The quantizer acts on the entire weight
+and bias tensors, including unchanged coordinates of the original model.
+All arms compute float64 logits with the lowest-index argmax on ties.
+The evaluation examples and labels never enter the encoder.
+
+| EQ | Scored model |
+| --- | --- |
+| 00 | Original |
+| 01 | Reconstructed original |
+| 10 | Edited |
+| 11 | Reconstructed edited |
+
+For cell accuracy Y, the edit main effect is
+`((Y10 - Y00) + (Y11 - Y01)) / 2`. The quantization main effect is
+`((Y01 - Y00) + (Y11 - Y10)) / 2`. Interaction is
+`(Y11 - Y10) - (Y01 - Y00)`, the change in quantization effect after
+editing. Positive values mean higher accuracy in that direction.
+The implementation takes integer count differences before division.
+
+To replay, pass the report's `cells` list to `factorial_effects(cells)`
+or save just `{"cells":[...]}` as `cells.json` and run
+`quantfit weightspace factorial-effects --spec cells.json --json`.
+Each cell contains boolean `edited` and `quantized`, integer `correct`
+and `cases`, and the scored logical `model_sha256`. The sample count,
+`base_sha256`, `edited_sha256`, `quantizer_sha256`, `runtime_sha256`
+and `probe_sha256` must agree across cells. All hashes are lowercase
+hex. Quantizer settings bind the common anchor. The runtime records
+the engine and package/platform versions. Probe commitments cover
+dimensions and row-major little-endian float64 features and int64 labels.
+The three descriptor digests use sorted compact UTF-8 JSON.
+
+Duplicate cells, mismatched conditions and inconsistent counts for one
+model are invalid. Missing cells produce `unresolved` with explicit
+`missing` codes and null `effects`. Replay checks declaration consistency
+only. It cannot independently establish that a claimed quantized model
+was produced by its named encoder. Use direct evaluation to run the
+checkpoints. Effects describe this sample and do not establish
+statistical significance or deployment performance.

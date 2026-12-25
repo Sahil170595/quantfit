@@ -1,0 +1,180 @@
+{
+  "version": "0.95.0",
+  "additive": {
+    "schema": "factorial-accuracy/v1",
+    "cells": [
+      {
+        "base_sha256": "1bef83681f109af310169de7c8cdea5cd735c357a2c9ec864df0fdb50fc34e6c",
+        "edited_sha256": "e7716d05cacbfe9aa9d113fcbc1d57b78e0364e43912b123eb999156e1674783",
+        "cases": 4,
+        "quantizer_sha256": "28a32f9fc9656d2967fd178aa93fa011f3fe04af9189455d61a39789ca8286d2",
+        "runtime_sha256": "4008a2915ae75b76e88449c527484e71d71ce55bed11c96cec78a3a43777910d",
+        "probe_sha256": "16e0dd6724c01f1824916ccdadbefc6bfbe110436e0bba3fdc1fec0f7f15605c",
+        "edited": false,
+        "quantized": false,
+        "model_sha256": "1bef83681f109af310169de7c8cdea5cd735c357a2c9ec864df0fdb50fc34e6c",
+        "correct": 3
+      },
+      {
+        "base_sha256": "1bef83681f109af310169de7c8cdea5cd735c357a2c9ec864df0fdb50fc34e6c",
+        "edited_sha256": "e7716d05cacbfe9aa9d113fcbc1d57b78e0364e43912b123eb999156e1674783",
+        "cases": 4,
+        "quantizer_sha256": "28a32f9fc9656d2967fd178aa93fa011f3fe04af9189455d61a39789ca8286d2",
+        "runtime_sha256": "4008a2915ae75b76e88449c527484e71d71ce55bed11c96cec78a3a43777910d",
+        "probe_sha256": "16e0dd6724c01f1824916ccdadbefc6bfbe110436e0bba3fdc1fec0f7f15605c",
+        "edited": false,
+        "quantized": true,
+        "model_sha256": "f7517533234dd85cdb2aef8d09b346352b2be3484e81ed99d25bccc5dd0bf08e",
+        "correct": 2
+      },
+      {
+        "base_sha256": "1bef83681f109af310169de7c8cdea5cd735c357a2c9ec864df0fdb50fc34e6c",
+        "edited_sha256": "e7716d05cacbfe9aa9d113fcbc1d57b78e0364e43912b123eb999156e1674783",
+        "cases": 4,
+        "quantizer_sha256": "28a32f9fc9656d2967fd178aa93fa011f3fe04af9189455d61a39789ca8286d2",
+        "runtime_sha256": "4008a2915ae75b76e88449c527484e71d71ce55bed11c96cec78a3a43777910d",
+        "probe_sha256": "16e0dd6724c01f1824916ccdadbefc6bfbe110436e0bba3fdc1fec0f7f15605c",
+        "edited": true,
+        "quantized": false,
+        "model_sha256": "e7716d05cacbfe9aa9d113fcbc1d57b78e0364e43912b123eb999156e1674783",
+        "correct": 4
+      },
+      {
+        "base_sha256": "1bef83681f109af310169de7c8cdea5cd735c357a2c9ec864df0fdb50fc34e6c",
+        "edited_sha256": "e7716d05cacbfe9aa9d113fcbc1d57b78e0364e43912b123eb999156e1674783",
+        "cases": 4,
+        "quantizer_sha256": "28a32f9fc9656d2967fd178aa93fa011f3fe04af9189455d61a39789ca8286d2",
+        "runtime_sha256": "4008a2915ae75b76e88449c527484e71d71ce55bed11c96cec78a3a43777910d",
+        "probe_sha256": "16e0dd6724c01f1824916ccdadbefc6bfbe110436e0bba3fdc1fec0f7f15605c",
+        "edited": true,
+        "quantized": true,
+        "model_sha256": "9369ced5c4f64cfbbe37591fe0b6134d10d4a0e34fa14672a24fd5d5240abfcb",
+        "correct": 3
+      }
+    ],
+    "missing": [],
+    "status": "measured",
+    "effects": {
+      "edit": 0.25,
+      "quantization": -0.25,
+      "interaction": 0.0
+    },
+    "quantizer": {
+      "codec": "grouped-int-v1",
+      "bits": 4,
+      "group_size": 64,
+      "anchor_sha256": "9e65fc979f7a0cff346d5e03d3bdc641091359f493251a57d3245619a0dc5851"
+    },
+    "runtime": {
+      "engine": "numpy-affine-f64-first-argmax-v1",
+      "quantfit": "0.95.0",
+      "numpy": "2.4.6",
+      "python": "3.12.13",
+      "system": "Windows",
+      "machine": "AMD64"
+    },
+    "probes": {
+      "cases": 4,
+      "features": 4,
+      "classes": 2,
+      "inputs_sha256": "ccc7977ae7987f37c2235e57c320a5142d6b58413825b6457a4a1c9fe469ac1c",
+      "labels_sha256": "5e4ffd7d196e150659e625599778aa9c37538bb184fce71b42b1d5b339f2aeec"
+    },
+    "manifest_sha256": {
+      "01": "9396c5a0d43a3ac8c6414668a603255d2208e7108433281250b7f79f6fd5a676",
+      "11": "011daac9b0730ce69a9ca1a7492e2293e48f36cde776335fcece1cde97f86df1"
+    }
+  },
+  "interacting": {
+    "schema": "factorial-accuracy/v1",
+    "cells": [
+      {
+        "base_sha256": "1bef83681f109af310169de7c8cdea5cd735c357a2c9ec864df0fdb50fc34e6c",
+        "edited_sha256": "85dc0b3f070cf7214a10ddf109a09ed2fdb3dbaca252141783604d7f794c8ec3",
+        "cases": 4,
+        "quantizer_sha256": "28a32f9fc9656d2967fd178aa93fa011f3fe04af9189455d61a39789ca8286d2",
+        "runtime_sha256": "4008a2915ae75b76e88449c527484e71d71ce55bed11c96cec78a3a43777910d",
+        "probe_sha256": "16e0dd6724c01f1824916ccdadbefc6bfbe110436e0bba3fdc1fec0f7f15605c",
+        "edited": false,
+        "quantized": false,
+        "model_sha256": "1bef83681f109af310169de7c8cdea5cd735c357a2c9ec864df0fdb50fc34e6c",
+        "correct": 3
+      },
+      {
+        "base_sha256": "1bef83681f109af310169de7c8cdea5cd735c357a2c9ec864df0fdb50fc34e6c",
+        "edited_sha256": "85dc0b3f070cf7214a10ddf109a09ed2fdb3dbaca252141783604d7f794c8ec3",
+        "cases": 4,
+        "quantizer_sha256": "28a32f9fc9656d2967fd178aa93fa011f3fe04af9189455d61a39789ca8286d2",
+        "runtime_sha256": "4008a2915ae75b76e88449c527484e71d71ce55bed11c96cec78a3a43777910d",
+        "probe_sha256": "16e0dd6724c01f1824916ccdadbefc6bfbe110436e0bba3fdc1fec0f7f15605c",
+        "edited": false,
+        "quantized": true,
+        "model_sha256": "f7517533234dd85cdb2aef8d09b346352b2be3484e81ed99d25bccc5dd0bf08e",
+        "correct": 2
+      },
+      {
+        "base_sha256": "1bef83681f109af310169de7c8cdea5cd735c357a2c9ec864df0fdb50fc34e6c",
+        "edited_sha256": "85dc0b3f070cf7214a10ddf109a09ed2fdb3dbaca252141783604d7f794c8ec3",
+        "cases": 4,
+        "quantizer_sha256": "28a32f9fc9656d2967fd178aa93fa011f3fe04af9189455d61a39789ca8286d2",
+        "runtime_sha256": "4008a2915ae75b76e88449c527484e71d71ce55bed11c96cec78a3a43777910d",
+        "probe_sha256": "16e0dd6724c01f1824916ccdadbefc6bfbe110436e0bba3fdc1fec0f7f15605c",
+        "edited": true,
+        "quantized": false,
+        "model_sha256": "85dc0b3f070cf7214a10ddf109a09ed2fdb3dbaca252141783604d7f794c8ec3",
+        "correct": 4
+      },
+      {
+        "base_sha256": "1bef83681f109af310169de7c8cdea5cd735c357a2c9ec864df0fdb50fc34e6c",
+        "edited_sha256": "85dc0b3f070cf7214a10ddf109a09ed2fdb3dbaca252141783604d7f794c8ec3",
+        "cases": 4,
+        "quantizer_sha256": "28a32f9fc9656d2967fd178aa93fa011f3fe04af9189455d61a39789ca8286d2",
+        "runtime_sha256": "4008a2915ae75b76e88449c527484e71d71ce55bed11c96cec78a3a43777910d",
+        "probe_sha256": "16e0dd6724c01f1824916ccdadbefc6bfbe110436e0bba3fdc1fec0f7f15605c",
+        "edited": true,
+        "quantized": true,
+        "model_sha256": "85dc0b3f070cf7214a10ddf109a09ed2fdb3dbaca252141783604d7f794c8ec3",
+        "correct": 4
+      }
+    ],
+    "missing": [],
+    "status": "measured",
+    "effects": {
+      "edit": 0.375,
+      "quantization": -0.125,
+      "interaction": 0.25
+    },
+    "quantizer": {
+      "codec": "grouped-int-v1",
+      "bits": 4,
+      "group_size": 64,
+      "anchor_sha256": "9e65fc979f7a0cff346d5e03d3bdc641091359f493251a57d3245619a0dc5851"
+    },
+    "runtime": {
+      "engine": "numpy-affine-f64-first-argmax-v1",
+      "quantfit": "0.95.0",
+      "numpy": "2.4.6",
+      "python": "3.12.13",
+      "system": "Windows",
+      "machine": "AMD64"
+    },
+    "probes": {
+      "cases": 4,
+      "features": 4,
+      "classes": 2,
+      "inputs_sha256": "ccc7977ae7987f37c2235e57c320a5142d6b58413825b6457a4a1c9fe469ac1c",
+      "labels_sha256": "5e4ffd7d196e150659e625599778aa9c37538bb184fce71b42b1d5b339f2aeec"
+    },
+    "manifest_sha256": {
+      "01": "9396c5a0d43a3ac8c6414668a603255d2208e7108433281250b7f79f6fd5a676",
+      "11": "238b1a655e06d465d835dde838c94aca522a786fe581ff147b2870a27d6341cf"
+    }
+  },
+  "incomplete": {
+    "status": "unresolved",
+    "effects": null,
+    "missing": [
+      "11"
+    ]
+  }
+}

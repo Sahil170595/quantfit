@@ -74,12 +74,7 @@ def _arm(setting, base, target, out, max_bytes):
     }
 
 
-@_public_io
-def evaluate(base, target, inputs, labels, *, settings, max_bytes=MAX_FILE_BYTES):
-    """Measure physical storage, reconstruction error and independent label accuracy."""
-    require(isinstance(settings, list) and 1 <= len(settings) <= 128, "expected 1 to 128 encoder settings")
-    base_raw, original = checkpoint(base, max_bytes)
-    target_raw, wanted = checkpoint(target, max_bytes)
+def _classifier_inputs(original, wanted, inputs, labels):
     require(original.keys() == wanted.keys() == {"weight", "bias"}, "expected weight and bias tensors")
     for name, t in wanted.items():
         a = original[name]
@@ -91,6 +86,29 @@ def evaluate(base, target, inputs, labels, *, settings, max_bytes=MAX_FILE_BYTES
         len(shape) == 2 and shape[0] >= 2 and wanted["bias"].shape == (shape[0],),
         "expected multiclass affine classifier",
     )
+    # Validate before dtype inference. Mixed lists otherwise silently turn
+    # booleans into 0/1 or lose a low integer bit before the probe is hashed.
+    if isinstance(inputs, np.ndarray):
+        if inputs.size and inputs.dtype.kind in "iu":
+            require(
+                int(inputs.min()) >= -(2**53) and int(inputs.max()) <= 2**53,
+                "integer inputs exceed exact float64 range",
+            )
+        if inputs.dtype.kind == "f":
+            require(inputs.dtype.itemsize <= 8, "expected at most float64 inputs")
+    else:
+        try:
+            raw = np.asarray(inputs, dtype=object)
+        except (ValueError, TypeError, OverflowError) as exc:
+            raise WeightspaceError("invalid classifier inputs") from exc
+        for v in raw.flat:
+            require(
+                type(v) in (int, float)
+                or (isinstance(v, np.generic) and v.dtype.kind in "iuf" and v.dtype.itemsize <= 8),
+                "expected real classifier inputs",
+            )
+            if isinstance(v, (int, np.integer)):
+                require(abs(int(v)) <= 2**53, "integer inputs exceed exact float64 range")
     x = numeric(inputs, 2, "inputs")
     require(x.shape[1] == shape[1], "input feature dimension mismatch")
     require(
@@ -103,7 +121,16 @@ def evaluate(base, target, inputs, labels, *, settings, max_bytes=MAX_FILE_BYTES
         ),
         "expected one valid integer class index per case",
     )
-    y = np.array(labels, dtype="<i8")
+    return x, np.array(labels, dtype="<i8")
+
+
+@_public_io
+def evaluate(base, target, inputs, labels, *, settings, max_bytes=MAX_FILE_BYTES):
+    """Measure physical storage, reconstruction error and independent label accuracy."""
+    require(isinstance(settings, list) and 1 <= len(settings) <= 128, "expected 1 to 128 encoder settings")
+    base_raw, original = checkpoint(base, max_bytes)
+    target_raw, wanted = checkpoint(target, max_bytes)
+    x, y = _classifier_inputs(original, wanted, inputs, labels)
     rows = []
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
