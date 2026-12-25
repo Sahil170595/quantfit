@@ -186,6 +186,7 @@ jobs:
           python -I tools/ci_weightspace_shallow.py
           python -I tools/ci_weightspace_interference.py
           python -I tools/ci_weightspace_ties.py
+          python -I tools/ci_weightspace_residual.py
 
   consumer-action:
     needs: distribution

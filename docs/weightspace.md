@@ -138,3 +138,44 @@ Equal weights recover the unweighted rule with the stated tie choices.
 Counts refer to coordinates before scaling and casting. This dense CPU
 operation materializes every donor update. Check held-out behavior after
 merging because sign agreement alone cannot establish task performance.
+
+## Shared residual quantization
+
+Use a local JSON donors mapping, for example
+`{"donors":{"east":"east.safetensors","west":"west.safetensors"}}`.
+The [compatibility and working-directory rules](#task-interference) apply.
+
+```sh
+quantfit weightspace encode-residual --base base.safetensors --spec tasks.json --bits 4 --group-size 64 --shared-bits 8 --shared-group-size 64 --out bundle --json
+quantfit weightspace decode-residual --base base.safetensors --artifact bundle/manifest.json --donor east --out east-new.safetensors --json
+```
+
+The SDK exposes `encode_residual(base, donors, out, bits=4, group_size=64,
+shared_bits=8, shared_group_size=64)` and `decode_residual(base, artifact,
+out, donor="east")` from `quantfit.weightspace`. Set `shared_bits=None`
+(`--shared-bits 0`) for direct grouped coding of each task. That arm
+has no shared update. Both arms include one original checkpoint and one
+manifest and encode every floating tensor, even when unchanged.
+
+For each tensor in sorted order, compute the float64 arithmetic mean of
+the donor updates. Encode and immediately decode this mean. Subtract the
+**decoded** shared update from each original update, quantize that offset
+independently and reconstruct as base plus (decoded mean plus decoded offset).
+Cast once to the original dtype. Both stages reuse grouped-int-v1 signed
+codes, groupwise float64 scales and odd-length nibble padding. Non-floating
+buffers are copied exactly.
+
+The `residual-grouped-int-v1` manifest binds all donor and reconstruction
+digests. Tensor `j` of sorted donor `i` uses `offset.i.codes.j` and
+`offset.i.scales.j` in `delta.safetensors`. The shared vector uses
+`shared.codes.j` and `shared.scales.j`. Indices are zero-based. The decoder
+checks the base, file digests, packed layout and **all** reconstruction
+commitments before writing a new standalone SafeTensors file.
+
+Compare `cold_bytes` for full bundles or `incremental_bytes` if the base
+is present. Both include shared storage exactly once. The receipt separates
+the base, manifest, payload header, codes and scales. Padding bits are
+already included in code bytes. Equal bit widths do not imply equal costs.
+In the [equal-byte example](../validation/2026-12-25-weightspace-residual/)
+the shared arm lowers held-out logit error on nearby updates and increases it
+on independent updates. Measure on your own tasks before choosing an arm.

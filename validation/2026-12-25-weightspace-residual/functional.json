@@ -1,0 +1,172 @@
+{
+  "version": "0.88.0",
+  "seed": 481,
+  "arms": {
+    "direct": {
+      "bits": 8,
+      "group_size": 64,
+      "shared_bits": null
+    },
+    "residual": {
+      "bits": 4,
+      "group_size": 37,
+      "shared_bits": 8,
+      "shared_group_size": 16
+    }
+  },
+  "held_out_cases": 64,
+  "results": {
+    "nearby": {
+      "direct": {
+        "logit_rmse": 0.06338010062769411,
+        "cold_bytes": 14624,
+        "incremental_bytes": 6616,
+        "accounting": {
+          "base_bytes": 8008,
+          "manifest_bytes": 1528,
+          "payload_header_bytes": 608,
+          "shared": {
+            "code_bytes": 0,
+            "scale_bytes": 0,
+            "padding_bits": 0
+          },
+          "offsets": {
+            "task-0": {
+              "code_bytes": 992,
+              "scale_bytes": 128,
+              "padding_bits": 0
+            },
+            "task-1": {
+              "code_bytes": 992,
+              "scale_bytes": 128,
+              "padding_bits": 0
+            },
+            "task-2": {
+              "code_bytes": 992,
+              "scale_bytes": 128,
+              "padding_bits": 0
+            },
+            "task-3": {
+              "code_bytes": 992,
+              "scale_bytes": 128,
+              "padding_bits": 0
+            }
+          }
+        }
+      },
+      "residual": {
+        "logit_rmse": 0.0049439047796106085,
+        "cold_bytes": 14624,
+        "incremental_bytes": 6616,
+        "accounting": {
+          "base_bytes": 8008,
+          "manifest_bytes": 1528,
+          "payload_header_bytes": 752,
+          "shared": {
+            "code_bytes": 992,
+            "scale_bytes": 496,
+            "padding_bits": 0
+          },
+          "offsets": {
+            "task-0": {
+              "code_bytes": 496,
+              "scale_bytes": 216,
+              "padding_bits": 0
+            },
+            "task-1": {
+              "code_bytes": 496,
+              "scale_bytes": 216,
+              "padding_bits": 0
+            },
+            "task-2": {
+              "code_bytes": 496,
+              "scale_bytes": 216,
+              "padding_bits": 0
+            },
+            "task-3": {
+              "code_bytes": 496,
+              "scale_bytes": 216,
+              "padding_bits": 0
+            }
+          }
+        }
+      }
+    },
+    "independent": {
+      "direct": {
+        "logit_rmse": 0.06612752157697142,
+        "cold_bytes": 14624,
+        "incremental_bytes": 6616,
+        "accounting": {
+          "base_bytes": 8008,
+          "manifest_bytes": 1528,
+          "payload_header_bytes": 608,
+          "shared": {
+            "code_bytes": 0,
+            "scale_bytes": 0,
+            "padding_bits": 0
+          },
+          "offsets": {
+            "task-0": {
+              "code_bytes": 992,
+              "scale_bytes": 128,
+              "padding_bits": 0
+            },
+            "task-1": {
+              "code_bytes": 992,
+              "scale_bytes": 128,
+              "padding_bits": 0
+            },
+            "task-2": {
+              "code_bytes": 992,
+              "scale_bytes": 128,
+              "padding_bits": 0
+            },
+            "task-3": {
+              "code_bytes": 992,
+              "scale_bytes": 128,
+              "padding_bits": 0
+            }
+          }
+        }
+      },
+      "residual": {
+        "logit_rmse": 0.9644031934223921,
+        "cold_bytes": 14624,
+        "incremental_bytes": 6616,
+        "accounting": {
+          "base_bytes": 8008,
+          "manifest_bytes": 1528,
+          "payload_header_bytes": 752,
+          "shared": {
+            "code_bytes": 992,
+            "scale_bytes": 496,
+            "padding_bits": 0
+          },
+          "offsets": {
+            "task-0": {
+              "code_bytes": 496,
+              "scale_bytes": 216,
+              "padding_bits": 0
+            },
+            "task-1": {
+              "code_bytes": 496,
+              "scale_bytes": 216,
+              "padding_bits": 0
+            },
+            "task-2": {
+              "code_bytes": 496,
+              "scale_bytes": 216,
+              "padding_bits": 0
+            },
+            "task-3": {
+              "code_bytes": 496,
+              "scale_bytes": 216,
+              "padding_bits": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

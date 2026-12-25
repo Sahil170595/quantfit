@@ -7,6 +7,7 @@ from .dictionary import fit_head_dictionary, translate_head
 from .head import compile_head, predict_head
 from .interference import interference
 from .lora import export_lora, import_lora
+from .residual import decode_residual, encode_residual
 from .shallow import decode_shallow, fit_shallow_encoder, predict_shallow, shallow_features
 from .shards import decode_shards, encode_shards
 from .ties import merge_ties
@@ -16,9 +17,11 @@ __all__ = [
     "benchmark_heads",
     "compile_head",
     "decode",
+    "decode_residual",
     "decode_shallow",
     "decode_shards",
     "encode",
+    "encode_residual",
     "encode_shards",
     "export_lora",
     "fit_head_dictionary",
