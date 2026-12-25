@@ -16,6 +16,13 @@ def add_parser(commands):
     enc.add_argument("--bits", type=int, choices=[4, 8], help="Signed group code width (default 4).")
     enc.add_argument("--group-size", type=int, help="Elements per quantization group (default 64).")
     enc.add_argument("--rank", type=int, help="Maximum retained matrix rank for low-rank-v1.")
+    effects = sub.add_parser("factorial-effects", help="Compare matched edit and quantization accuracy counts.")
+    effects.add_argument("--spec", required=True)
+    factorial = sub.add_parser(
+        "evaluate-factorial", help="Run a crossed edit and quantization experiment on classifiers."
+    )
+    for flag in ("--base", "--target", "--spec"):
+        factorial.add_argument(flag, required=True)
     interval = sub.add_parser("paired-interval", help="Estimate paired uncertainty across held-out families and seeds.")
     interval.add_argument("--spec", required=True)
     material = sub.add_parser("materialize", help="Export a verified standalone recipient checkpoint.")
@@ -125,7 +132,9 @@ def run(args, emit):
         encode_residual,
         encode_shards,
         evaluate,
+        evaluate_factorial,
         export_lora,
+        factorial_effects,
         fit_head_dictionary,
         fit_shallow_encoder,
         import_lora,
@@ -152,6 +161,24 @@ def run(args, emit):
             bits=args.bits,
             group_size=args.group_size,
             rank=args.rank,
+        )
+    elif args.weight_cmd in ("factorial-effects", "evaluate-factorial"):
+        spec = load_spec(args.spec)
+        if args.weight_cmd == "factorial-effects":
+            require(spec.keys() == {"cells"}, "expected factorial cells")
+            result = factorial_effects(spec["cells"])
+        else:
+            require(
+                {"inputs", "labels"} <= spec.keys() <= {"inputs", "labels", "bits", "group_size"},
+                "invalid factorial evaluation spec",
+            )
+            result = evaluate_factorial(args.base, args.target, **spec)
+        return emit(
+            args,
+            f"weightspace/{args.weight_cmd}",
+            0,
+            result,
+            lambda: print(result["effects"] or f"Unresolved, missing {result['missing']}"),
         )
     elif args.weight_cmd == "paired-interval":
         spec = load_spec(args.spec)

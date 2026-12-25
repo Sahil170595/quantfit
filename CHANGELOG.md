@@ -13,6 +13,11 @@
 > patch release would misstate the surface change. `docs/validation-matrix.md` §1 is the
 > live answer to "is 0.10 met", and it still says NOT MET.
 
+## 0.95.0 — 2026-12-25
+
+- Measure a weight edit, grouped quantization and their interaction on matched classifier probes. Withhold contrasts when any cell is missing.
+- Check the [installed-wheel measurements](validation/2026-12-25-weightspace-factorial/functional.json).
+
 ## 0.94.0 — 2026-12-25
 
 - Estimate recipient-minus-donor score intervals by resampling held-out families and repeated seeds together across arms.

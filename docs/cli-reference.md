@@ -35,10 +35,10 @@ Quantfit 0.61.0 adds the all-or-none `screen-summary --control-report PATH --con
 [supplied-control annotation](saved-screen-control-evidence.md) alongside native screen results.
 
 Quantfit 0.57.0 adds reference-action selected-axis forwarding through the native
-CLI `--axis-threshold AXIS=PP` policy. Installation commands below use 0.94.0.
+CLI `--axis-threshold AXIS=PP` policy. Installation commands below use 0.95.0.
 See the [reference action](ci-integration.md#selected-axis-reference-action).
 
-This reference documents quantfit 0.94.0, including pinned alternative probe corpora,
+This reference documents quantfit 0.95.0, including pinned alternative probe corpora,
 private offline adjudication review,
 descriptive two-judge diagnostics,
 capture-backed receiving, whole-target saved adjudication screens and annotation chunks,
@@ -1327,3 +1327,5 @@ Run `quantfit weightspace encode-shards --base-index base/model.safetensors.inde
 `quantfit weightspace materialize --base base.safetensors --artifact encoded/manifest.json --donor label --out decoded --expected-manifest-sha256 SOURCE_SHA --json` selects one residual donor. Omit `--donor` for a single target. `quantfit weightspace paired-recipient --donor original.safetensors --artifact decoded/manifest.json --expected-manifest-sha256 EXPORT_SHA --spec benign.json --json` measures a diagnostic. [Materialized recipients and paired diagnostics](weightspace.md#materialized-recipients-and-paired-diagnostics).
 
 `quantfit weightspace paired-interval --spec paired.json --json` computes a crossed bootstrap or enumerates all ordered family and seed selections. [Paired uncertainty across families](weightspace.md#paired-uncertainty-across-families).
+
+`quantfit weightspace evaluate-factorial --base original.safetensors --target edited.safetensors --spec probes.json --json` measures all four arms. `quantfit weightspace factorial-effects --spec cells.json --json` replays the arithmetic on aggregate counts. [Weight edits and quantization](weightspace.md#weight-edits-and-quantization).

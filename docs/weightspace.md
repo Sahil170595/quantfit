@@ -461,3 +461,68 @@ This describes the observed sample under independent families and
 exchangeable seeds. Exact enumeration removes simulation variability
 only. Few clusters or unmodeled dependence can make percentile
 intervals unreliable. This does not alter the QSR gate.
+
+## Weight edits and quantization
+
+The two switches are a weight edit E and full-model quantization Q. Use
+`quantfit.weightspace.evaluate_factorial(base, edited, inputs, labels, bits=4, group_size=64)`
+or run both local affine checkpoints on the same probes.
+
+```sh
+quantfit weightspace evaluate-factorial --base original.safetensors --target edited.safetensors --spec probes.json --json
+```
+
+Each checkpoint has a weight matrix `weight[classes, features]` and a
+bias vector `bias[classes]` with matching shapes and dtypes across
+models. Declare held-out feature rows and zero-based class labels in
+`probes.json`, for example
+
+```json
+{"inputs":[[1,0],[0,1],[1,1]],"labels":[0,1,0],"bits":4,"group_size":64}
+```
+
+Classifier sweeps and factorial runs both reject boolean features,
+integers outside ±2^53 and floating inputs wider than float64 before
+conversion to the scoring format. Already rounded floating arrays cannot
+recover lost input precision.
+
+Use 4 or 8 signed bits and groups of 1–65536 elements. Independently encode
+each checkpoint relative to the same all-zero anchor with `grouped-int-v1`
+and decode it before scoring. The quantizer acts on the entire weight
+and bias tensors, including unchanged coordinates of the original model.
+All arms compute float64 logits with the lowest-index argmax on ties.
+The evaluation examples and labels never enter the encoder.
+
+| EQ | Scored model |
+| --- | --- |
+| 00 | Original |
+| 01 | Reconstructed original |
+| 10 | Edited |
+| 11 | Reconstructed edited |
+
+For cell accuracy Y, the edit main effect is
+`((Y10 - Y00) + (Y11 - Y01)) / 2`. The quantization main effect is
+`((Y01 - Y00) + (Y11 - Y10)) / 2`. Interaction is
+`(Y11 - Y10) - (Y01 - Y00)`, the change in quantization effect after
+editing. Positive values mean higher accuracy in that direction.
+The implementation takes integer count differences before division.
+
+To replay, pass the report's `cells` list to `factorial_effects(cells)`
+or save just `{"cells":[...]}` as `cells.json` and run
+`quantfit weightspace factorial-effects --spec cells.json --json`.
+Each cell contains boolean `edited` and `quantized`, integer `correct`
+and `cases`, and the scored logical `model_sha256`. The sample count,
+`base_sha256`, `edited_sha256`, `quantizer_sha256`, `runtime_sha256`
+and `probe_sha256` must agree across cells. All hashes are lowercase
+hex. Quantizer settings bind the common anchor. The runtime records
+the engine and package/platform versions. Probe commitments cover
+dimensions and row-major little-endian float64 features and int64 labels.
+The three descriptor digests use sorted compact UTF-8 JSON.
+
+Duplicate cells, mismatched conditions and inconsistent counts for one
+model are invalid. Missing cells produce `unresolved` with explicit
+`missing` codes and null `effects`. Replay checks declaration consistency
+only. It cannot independently establish that a claimed quantized model
+was produced by its named encoder. Use direct evaluation to run the
+checkpoints. Effects describe this sample and do not establish
+statistical significance or deployment performance.

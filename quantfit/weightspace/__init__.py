@@ -6,6 +6,7 @@ from .codec import decode, encode
 from .dictionary import fit_head_dictionary, translate_head
 from .drift import logit_drift, token_drift
 from .evaluate import evaluate
+from .factorial import evaluate_factorial, factorial_effects
 from .head import compile_head, predict_head
 from .interference import interference
 from .lora import export_lora, import_lora
@@ -31,7 +32,9 @@ __all__ = [
     "encode_residual",
     "encode_shards",
     "evaluate",
+    "evaluate_factorial",
     "export_lora",
+    "factorial_effects",
     "fit_head_dictionary",
     "fit_shallow_encoder",
     "import_lora",
